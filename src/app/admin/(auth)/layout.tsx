@@ -11,8 +11,9 @@ export default function AuthLayout({
   return (
     <Container fluid p={0} style={{ minHeight: '100vh' }}>
       <Grid gutter={0} style={{ minHeight: '100vh' }}>
-        {/* Left Side - Dark Section */}
-        <Grid.Col span={6}>
+        {/* Left Side - Dark Section. Decorative, so it is dropped on phones,
+            where two half-width columns squeezed the form to ~190px. */}
+        <Grid.Col span={{ base: 12, md: 6 }} visibleFrom="md">
           <Paper
             style={{
               background: 'linear-gradient(135deg, #1e3a5f 0%, #2c5f7c 100%)',
@@ -57,7 +58,7 @@ export default function AuthLayout({
         </Grid.Col>
 
         {/* Right Side - Login Form */}
-        <Grid.Col span={6}>{children}</Grid.Col>
+        <Grid.Col span={{ base: 12, md: 6 }}>{children}</Grid.Col>
       </Grid>
     </Container>
   );

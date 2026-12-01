@@ -107,8 +107,18 @@ export function Board({
 
   const overBudget = c.spent > m.budget;
   const spentPct = Math.min(100, (c.spent / m.budget) * 100);
-  const savings = Math.max(0, c.localSame - c.spent);
-  const savingsFmt = savings > 0 ? '−' + fmtUsd(savings).slice(1) + ' saved' : '$0';
+  // Display only: the figure is still local cost minus team cost. A saving
+  // reads as a saving ("$41,700 saved", never a minus sign); a mix that costs
+  // more than hiring locally reads as a cost ("$5,000 over"). Below fmtUsd's
+  // $100 rounding either way it is simply $0.
+  const savingsDiff = c.localSame - c.spent;
+  const savingsAbs = fmtUsd(Math.abs(savingsDiff));
+  const savingsView =
+    savingsAbs === '$0'
+      ? { text: '$0', color: undefined }
+      : savingsDiff > 0
+        ? { text: `${savingsAbs} saved`, color: OK }
+        : { text: `${savingsAbs} over`, color: BAD };
 
   const mgmtLoad = !filledCount
     ? '—'
@@ -204,7 +214,12 @@ export function Board({
           <div className={cn(PANEL, 'p-4')}>
             <MonoLabel muted>Saved vs hiring locally</MonoLabel>
             <MonoLabel as="p" size="caption" className="mt-2 text-[19px]">
-              <span style={{ color: OK }}>{savingsFmt}</span>
+              <span
+                className={savingsView.color ? undefined : 'text-on-dark-strong'}
+                style={savingsView.color ? { color: savingsView.color } : undefined}
+              >
+                {savingsView.text}
+              </span>
             </MonoLabel>
           </div>
 
@@ -251,7 +266,7 @@ export function Board({
                   aria-pressed={sel}
                   onClick={() => dispatch({ type: 'selectRole', role: k })}
                   className={cn(
-                    'flex min-h-[104px] flex-col border p-3 text-left transition-colors',
+                    'flex min-h-[104px] flex-col border p-3 text-left transition-colors duration-200 active:bg-accent/[0.07] motion-reduce:transition-none',
                     sel
                       ? 'border-accent bg-accent/[0.07]'
                       : 'border-[var(--rule-color)] hover:border-accent',
@@ -414,7 +429,7 @@ export function Board({
                     key={src.key}
                     type="button"
                     onClick={() => dispatch({ type: 'pickCandidate', role: dockKey, si })}
-                    className="flex flex-col border p-5 text-left transition-colors hover:bg-accent/[0.05]"
+                    className="flex flex-col border p-5 text-left transition-colors duration-200 hover:bg-accent/[0.05] active:bg-accent/[0.07] motion-reduce:transition-none"
                     style={{ borderColor: chosen ? src.color : 'var(--rule-color)' }}
                   >
                     <span className="flex items-start justify-between gap-3">
@@ -524,7 +539,7 @@ export function Board({
               type="button"
               disabled={!canLaunch}
               onClick={() => dispatch({ type: 'launch' })}
-              className="inline-flex h-12 items-center rounded-md bg-accent px-7 text-[14.5px] font-bold text-accent-contrast transition-colors hover:bg-accent-bright disabled:opacity-40"
+              className="inline-flex h-12 w-full items-center justify-center rounded-md bg-accent px-7 text-[14.5px] font-bold text-accent-contrast transition-colors duration-200 hover:bg-accent-bright active:bg-accent disabled:opacity-40 motion-reduce:transition-none sm:w-auto"
             >
               Launch the mission →
             </button>
@@ -584,7 +599,7 @@ export function Board({
         {/* ── toast ──────────────────────────────────────────────────── */}
         {state.toast && (
           <div
-            className="fixed bottom-6 left-1/2 z-[55] -translate-x-1/2 border border-[var(--rule-color)] bg-surface-deep px-5 py-3"
+            className="fixed bottom-6 left-1/2 z-[55] w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 border border-[var(--rule-color)] bg-surface-deep px-5 py-3"
             role="status"
             aria-live="polite"
           >
@@ -603,13 +618,12 @@ export function Board({
           className="fixed inset-0 z-[60] flex items-center justify-center bg-surface-ink/80 p-5 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label={ev.title}
           aria-labelledby="sc-event-title"
         >
           <div
             ref={eventPanelRef}
             tabIndex={-1}
-            className="w-[520px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-8 focus:outline-none"
+            className="w-[520px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-6 focus:outline-none motion-safe:animate-[popIn_.2s_ease_both] sm:p-8"
           >
             <div
               className="inline-block border px-3 py-1"
@@ -637,7 +651,7 @@ export function Board({
                       effect: ch.fx({ avgFlex: c.avgFlex, avgDeploy: c.avgDeploy }),
                     })
                   }
-                  className="border border-[var(--rule-color)] p-4 text-left transition-colors hover:border-accent hover:bg-accent/[0.06]"
+                  className="border border-[var(--rule-color)] p-4 text-left transition-colors duration-200 hover:border-accent hover:bg-accent/[0.06] active:bg-accent/[0.07] motion-reduce:transition-none"
                 >
                   <span className="block font-display text-body-sm font-semibold text-on-dark-strong">
                     {ch.label}
