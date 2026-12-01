@@ -216,3 +216,81 @@ export const RANKS: { min: number; name: string }[] = [
   { min: 400, name: 'OPERATOR' },
   { min: 0, name: 'ROOKIE' },
 ];
+
+/* ------------------------------------------------------------ results CTA
+   The one line above "Book a call" on the results screen, chosen by how the
+   game ended. EDIT THE COPY HERE; the choosing lives in
+   lib/scale-challenge/result-cta.ts.
+
+   Each line is two parts, shown as one sentence run:
+     lead  what happened in this game
+     ask   the question that leads into "Book a call"
+
+   Key = "<mix>:<budget>".
+     mix     embedded | local | outsourced  that option filled 3+ of the 5 roles
+             balanced                       no option did
+     budget  within                         total spend at or under the budget
+             over                           above it
+
+   Placeholders, filled from the figures the results screen already shows:
+     {savings}       Potential savings (fully local cost minus your cost)
+     {yourCost}      Your model
+     {embeddedCost}  the same mission with all five roles embedded
+     {days}          Time to full capacity
+
+   RESULT_CTA_FALLBACK is shown instead whenever a placeholder has no value,
+   and for the two savings lines when there is no saving to quote.
+   ------------------------------------------------------------------------ */
+
+export type ResultMix = 'embedded' | 'local' | 'outsourced' | 'balanced';
+export type ResultBudget = 'within' | 'over';
+export type ResultCtaKey = `${ResultMix}:${ResultBudget}`;
+
+export const RESULT_CTA_COPY: Record<ResultCtaKey, { lead: string; ask: string }> = {
+  'embedded:within': {
+    lead: "You'd save {savings} against hiring locally.",
+    ask: 'Want this plan for your real team?',
+  },
+  // "One or two" on purpose: a mostly embedded team has at most two other
+  // seats, and swapping them always brings the mission in on budget.
+  'embedded:over': {
+    lead: 'Right people, but one or two seats cost too much. A swap or two brings this in on budget.',
+    ask: 'Want us to map it for your team?',
+  },
+  'local:within': {
+    lead: 'A strong team, but it took {days} days to get working.',
+    ask: 'Want to see the version that starts in about 7?',
+  },
+  'local:over': {
+    lead: 'The same team with embedded talent would cost {embeddedCost}.',
+    ask: 'Want to see how?',
+  },
+  'outsourced:within': {
+    lead: 'Fast start, but an agency runs your work.',
+    ask: 'Want the same speed with people inside your team?',
+  },
+  'outsourced:over': {
+    lead: 'Agency margins put this at {yourCost}. Embedded, the same team would cost {embeddedCost}.',
+    ask: 'Want to see how?',
+  },
+  'balanced:within': {
+    lead: "You'd save {savings}.",
+    ask: 'Want to know which of your real roles to hire, outsource or embed?',
+  },
+  'balanced:over': {
+    lead: 'Right idea, wrong mix. The same team embedded would cost {embeddedCost}.',
+    ask: 'Want us to map yours?',
+  },
+};
+
+/**
+ * A mission can swap the ask for its own, keeping the outcome's lead. Keyed by
+ * mission name (MISSIONS[n].name). The SaaS mission is "ship an MVP", so its
+ * ask sells both halves of the firm: building the product, and the team.
+ */
+export const RESULT_CTA_MISSION_ASK: Record<string, string> = {
+  'Launch a SaaS Product':
+    'Shipping an MVP for real? Zare builds it with you, or staffs the team that does.',
+};
+
+export const RESULT_CTA_FALLBACK = 'Want to see the mix that fits your real team?';
