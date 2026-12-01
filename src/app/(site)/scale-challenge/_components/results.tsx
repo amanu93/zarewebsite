@@ -6,6 +6,7 @@ import { MonoLabel } from '@/components/typography/mono-label';
 import { siteName } from '@/constants';
 import { ROLES, SOURCES } from '@/content/scale-challenge';
 import { archetype, calc, fmtUsd, insight, rank, score, scoreStars } from '@/lib/scale-challenge/engine';
+import { resultCta } from '@/lib/scale-challenge/result-cta';
 import { cn } from '@/lib/utils';
 import { submitBlueprint, type BlueprintState } from '../actions';
 import { useCalendlyHref, useReducedMotion, type GameAction, type GameState } from './game';
@@ -196,13 +197,10 @@ export function Results({
     accent: false,
   };
 
-  // Written from the settled figure, not the animated one, so the sentence
-  // never counts up mid-read. fmtUsd rounds to $100, as everywhere on screen.
-  const savingsText = fmtUsd(fullSavings);
-  const ctaLine =
-    savingsText === '$0'
-      ? 'Want to see the mix that fits your real team?'
-      : `You'd save ${savingsText}. Want this plan for your real team?`;
+  // Chosen by how the game ended (mix and budget); the copy lives in
+  // RESULT_CTA_COPY. Built from the settled figures, not the animated ones,
+  // so the sentence never counts up mid-read.
+  const ctaLine = resultCta(c).text;
 
   const openBlueprint = (ev: React.MouseEvent<HTMLElement>) => {
     triggerRef.current = ev.currentTarget;
