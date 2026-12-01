@@ -6,6 +6,7 @@ import { IconRocket, IconHeadset, IconWorld } from '@tabler/icons-react';
 
 import { ZareLogo } from '@/components/layout/logo';
 import { MonoLabel } from '@/components/typography/mono-label';
+import { consultationLink } from '@/constants';
 import {
   EVENTS, MISSIONS, SOURCES, TALENT,
   type MissionIcon,
@@ -124,6 +125,35 @@ export function useReducedMotion(): boolean {
     () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
     () => false,
   );
+}
+
+/** Campaign parameters carried from the landing URL onto the booking link. */
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_id'] as const;
+
+// The query string never changes while the game runs (every phase is state on
+// one URL), so there is nothing to subscribe to.
+const noSubscribe = () => () => {};
+
+/**
+ * The Calendly booking link with the visit's UTM parameters appended, so a
+ * LinkedIn ad click stays attributed through every phase of the game to the
+ * booked call. Read through useSyncExternalStore like the motion query: the
+ * server renders the bare link and the client fills the parameters in.
+ */
+export function useCalendlyHref(): string {
+  const search = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.search,
+    () => '',
+  );
+  if (!search) return consultationLink;
+  const from = new URLSearchParams(search);
+  const url = new URL(consultationLink);
+  for (const key of UTM_KEYS) {
+    const value = from.get(key);
+    if (value) url.searchParams.set(key, value);
+  }
+  return url.toString();
 }
 
 export function ScaleChallengeGame() {
@@ -248,7 +278,7 @@ function Intro({ onStart }: { onStart: () => void }) {
       <button
         type="button"
         onClick={onStart}
-        className="mt-12 inline-flex h-13 items-center rounded-[14px] bg-accent px-9 text-[15px] font-bold text-accent-contrast transition-colors hover:bg-accent-bright motion-safe:animate-[pulseGlow_2.6s_ease-in-out_infinite]"
+        className="mt-12 inline-flex h-13 items-center rounded-[14px] bg-accent px-9 text-[15px] font-bold text-accent-contrast transition-colors duration-200 hover:bg-accent-bright active:bg-accent motion-reduce:transition-none motion-safe:animate-[pulseGlow_2.6s_ease-in-out_infinite]"
       >
         {START_CTA}
       </button>
@@ -275,7 +305,7 @@ function Missions({ onPick }: { onPick: (mi: number) => void }) {
             key={m.name}
             type="button"
             onClick={() => onPick(i)}
-            className="sc-panel group flex flex-col p-6 text-left transition-colors hover:border-accent"
+            className="sc-panel group flex flex-col p-6 text-left transition-colors duration-200 hover:border-accent active:bg-accent/[0.07] motion-reduce:transition-none"
           >
             <span className="flex items-center justify-between gap-3">
               {/* The mission's own mark rather than its number — a rocket
@@ -327,7 +357,7 @@ function Missions({ onPick }: { onPick: (mi: number) => void }) {
               <span>Deadline <span className="text-on-dark-strong">{m.days} days</span></span>
               <span>Goal <span className="text-on-dark-strong">{m.goal}</span></span>
             </span>
-            <span className="mt-5 font-mono text-caption text-[var(--accent-text)] group-hover:underline">
+            <span className="mt-5 font-mono text-caption text-[var(--accent-text)] group-hover:underline group-focus-visible:underline">
               Accept mission →
             </span>
           </button>

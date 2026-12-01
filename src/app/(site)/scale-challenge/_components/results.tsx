@@ -8,7 +8,7 @@ import { ROLES, SOURCES } from '@/content/scale-challenge';
 import { archetype, calc, fmtUsd, insight, rank, score, scoreStars } from '@/lib/scale-challenge/engine';
 import { cn } from '@/lib/utils';
 import { submitBlueprint, type BlueprintState } from '../actions';
-import { useReducedMotion, type GameAction, type GameState } from './game';
+import { useCalendlyHref, useReducedMotion, type GameAction, type GameState } from './game';
 
 /**
  * Validation red. The design system has no error colour for dark grounds
@@ -29,6 +29,23 @@ const CONTROL =
   'w-full border border-[var(--rule-color)] bg-transparent px-4 py-3 text-body-sm ' +
   'text-[var(--heading-color)] transition-colors placeholder:text-[var(--muted-color)] ' +
   'focus:border-accent focus:outline-none';
+
+/** The page's filled button: the one primary action on a screen. */
+const BTN_PRIMARY =
+  'inline-flex h-12 items-center justify-center rounded-md bg-accent px-7 text-[14.5px] font-bold ' +
+  'text-accent-contrast no-underline transition-colors duration-200 hover:bg-accent-bright ' +
+  'active:bg-accent motion-reduce:transition-none';
+
+/** The page's outlined button, for the secondary action beside it. */
+const BTN_SECONDARY =
+  'inline-flex h-12 items-center justify-center rounded-md border border-[var(--rule-color)] px-7 ' +
+  'text-[14.5px] font-semibold text-on-dark transition-colors duration-200 hover:border-accent ' +
+  'active:bg-accent/[0.07] motion-reduce:transition-none';
+
+/** The mission cards' text link ("Accept mission →"), as a standalone control. */
+const TEXT_LINK =
+  'inline-flex min-h-11 items-center font-mono text-caption text-[var(--accent-text)] ' +
+  'hover:underline focus-visible:underline';
 
 const INITIAL_BLUEPRINT: BlueprintState = { status: 'idle' };
 
@@ -92,6 +109,7 @@ export function Results({
   const sc = score(c, state.mods);
   const [arch, archDesc] = archetype(c);
   const rk = rank(sc);
+  const calendlyHref = useCalendlyHref();
   const stars = scoreStars(sc);
   const fullSavings = Math.max(0, c.localAll - c.spent);
   const overBudget = c.spent > c.m.budget;
@@ -100,7 +118,9 @@ export function Results({
   // mission or a reducer transition, so it stays local to this component.
   const [leadOpen, setLeadOpen] = useState(false);
   const [blueprint, formAction, pending] = useActionState(submitBlueprint, INITIAL_BLUEPRINT);
-  const openRef = useRef<HTMLButtonElement>(null);
+  // Two buttons open the modal now (the call to action appears twice), so the
+  // one that was actually pressed is remembered and gets focus back.
+  const triggerRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Same pattern as the event modal in board.tsx: focus moves into the panel
@@ -109,7 +129,7 @@ export function Results({
   // button that opened it — however it was dismissed.
   useEffect(() => {
     if (!leadOpen) return;
-    const trigger = openRef.current;
+    const trigger = triggerRef.current;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLeadOpen(false);
@@ -169,6 +189,32 @@ export function Results({
     { label: 'Potential savings', value: fmtUsd(fullSavings * r), accent: true },
     { label: 'Time to full capacity', value: `${Math.round(c.maxDeploy * r)} days`, accent: false },
   ];
+
+  // The payoff, lifted to sit right under the score: the saving first, then
+  // the two costs it is the difference of. Same tiles as the row further down.
+  const payoff = [tiles[2], tiles[0], tiles[1]];
+
+  // Written from the settled figure, not the animated one, so the sentence
+  // never counts up mid-read. fmtUsd rounds to $100, as everywhere on screen.
+  const savingsText = fmtUsd(fullSavings);
+  const ctaLine =
+    savingsText === '$0'
+      ? 'Want to see the mix that fits your real team?'
+      : `You'd save ${savingsText}. Want this plan for your real team?`;
+
+  const openBlueprint = (ev: React.MouseEvent<HTMLElement>) => {
+    triggerRef.current = ev.currentTarget;
+    setLeadOpen(true);
+  };
+
+  const nextStep = (
+    <NextStep
+      line={ctaLine}
+      calendlyHref={calendlyHref}
+      onBlueprint={openBlueprint}
+      onPlayAgain={() => dispatch({ type: 'playAgain' })}
+    />
+  );
 
   const e = blueprint.errors ?? {};
   const v = blueprint.values ?? {};
@@ -287,8 +333,16 @@ export function Results({
           </div>
         </div>
 
+        {/* ── the payoff, then the next step ──────────────────────────── */}
+        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+          {payoff.map((t) => (
+            <FigureTile key={t.label} {...t} />
+          ))}
+        </div>
+        <div className="mt-4">{nextStep}</div>
+
         {/* ── sourcing mix ───────────────────────────────────────────── */}
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           {mix.map((m) => (
             <span
               key={m.src.key}
@@ -303,31 +357,14 @@ export function Results({
         </div>
 
         {/* ── headline numbers ───────────────────────────────────────── */}
-        <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((t) => (
-            <div
-              key={t.label}
-              className={cn(
-                'p-4 text-center',
-                t.accent ? 'border border-accent bg-accent/[0.07]' : PANEL,
-              )}
-            >
-              <MonoLabel muted size="caption" className="block">
-                {t.label}
-              </MonoLabel>
-              <MonoLabel
-                as="p"
-                size="caption"
-                className={cn('mt-2 text-[20px]', t.accent ? 'text-[var(--accent-text)]' : 'text-on-dark-strong')}
-              >
-                {t.value}
-              </MonoLabel>
-            </div>
+            <FigureTile key={t.label} {...t} />
           ))}
         </div>
 
         {/* ── cost — same mission, three ways ────────────────────────── */}
-        <div className={cn(PANEL, 'mt-6 p-6 md:p-7')}>
+        <div className={cn(PANEL, 'mt-4 p-6 md:p-7')}>
           <MonoLabel muted>Cost — same mission, three ways</MonoLabel>
 
           <div className="mt-5 flex flex-col gap-4">
@@ -432,24 +469,8 @@ export function Results({
           </p>
         </div>
 
-        {/* ── what next ──────────────────────────────────────────────── */}
-        <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <button
-            ref={openRef}
-            type="button"
-            onClick={() => setLeadOpen(true)}
-            className="inline-flex h-12 items-center rounded-md bg-accent px-7 text-[14.5px] font-bold text-accent-contrast transition-colors hover:bg-accent-bright"
-          >
-            Get my team blueprint
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: 'playAgain' })}
-            className="inline-flex h-12 items-center rounded-md border border-[var(--rule-color)] px-7 text-[14.5px] font-semibold text-on-dark transition-colors hover:border-accent"
-          >
-            Play again
-          </button>
-        </div>
+        {/* ── the next step, again, for whoever read to the end ───────── */}
+        <div className="mt-10">{nextStep}</div>
 
         <MonoLabel as="p" muted size="caption" className="mt-6 text-center">
           Powered by {siteName} — your talent partner for embedded teams
@@ -470,13 +491,13 @@ export function Results({
           <div
             ref={panelRef}
             tabIndex={-1}
-            className="relative my-auto w-[460px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-8 focus:outline-none"
+            className="relative my-auto w-[460px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-6 focus:outline-none motion-safe:animate-[popIn_.2s_ease_both] sm:p-8"
           >
             <button
               type="button"
               onClick={() => setLeadOpen(false)}
               aria-label="Close"
-              className="absolute right-4 top-4 text-body-sm text-on-dark-muted transition-colors hover:text-on-dark-strong"
+              className="absolute right-2 top-2 grid h-11 w-11 place-items-center text-body-sm text-on-dark-muted transition-colors duration-200 hover:text-on-dark-strong active:text-on-dark motion-reduce:transition-none"
             >
               ✕
             </button>
@@ -493,12 +514,20 @@ export function Results({
                   id="sc-blueprint-title"
                   className="mt-5 font-display text-heading text-on-dark-strong"
                 >
-                  Blueprint on its way
+                  Your blueprint is on its way.
                 </h2>
                 <p className="mt-2 text-body-sm text-on-dark-muted">
-                  A talent strategist from {siteName} will follow up with your custom team
-                  plan within one business day.
+                  Want to walk through it with us? We&rsquo;ll map your real roles and show what
+                  each option would cost.
                 </p>
+                <a
+                  href={calendlyHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(BTN_PRIMARY, 'mt-6 w-full sm:w-auto')}
+                >
+                  Book a call
+                </a>
               </div>
             ) : (
               <>
@@ -575,10 +604,7 @@ export function Results({
                     onClick={(ev) => {
                       if (pending) ev.preventDefault();
                     }}
-                    className={cn(
-                      'inline-flex h-12 items-center justify-center rounded-md bg-accent px-7 text-[14.5px] font-bold text-accent-contrast transition-colors hover:bg-accent-bright',
-                      pending && 'cursor-not-allowed opacity-60',
-                    )}
+                    className={cn(BTN_PRIMARY, pending && 'cursor-not-allowed opacity-60')}
                   >
                     {pending ? 'Sending…' : 'Send my blueprint'}
                   </button>
@@ -589,6 +615,58 @@ export function Results({
         </div>
       )}
     </>
+  );
+}
+
+/** One headline figure: label over value; the accent tile marks the payoff. */
+function FigureTile({ label, value, accent }: { label: string; value: string; accent: boolean }) {
+  return (
+    <div className={cn('p-4 text-center', accent ? 'border border-accent bg-accent/[0.07]' : PANEL)}>
+      <MonoLabel muted size="caption" className="block">
+        {label}
+      </MonoLabel>
+      <MonoLabel
+        as="p"
+        size="caption"
+        className={cn('mt-2 text-[20px]', accent ? 'text-[var(--accent-text)]' : 'text-on-dark-strong')}
+      >
+        {value}
+      </MonoLabel>
+    </div>
+  );
+}
+
+/**
+ * The call to action, shown under the payoff and again at the foot of the
+ * screen: book a call (the one filled button), the emailed blueprint as the
+ * outlined alternative, and replay as a quiet text link.
+ */
+function NextStep({
+  line,
+  calendlyHref,
+  onBlueprint,
+  onPlayAgain,
+}: {
+  line: string;
+  calendlyHref: string;
+  onBlueprint: (ev: React.MouseEvent<HTMLElement>) => void;
+  onPlayAgain: () => void;
+}) {
+  return (
+    <div className={cn(PANEL, 'flex flex-col items-center px-6 pb-4 pt-6 text-center md:px-7 md:pb-5 md:pt-7')}>
+      <h2 className="font-display text-heading text-on-dark-strong">{line}</h2>
+      <div className="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
+        <a href={calendlyHref} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>
+          Book a call
+        </a>
+        <button type="button" onClick={onBlueprint} className={BTN_SECONDARY}>
+          Get my blueprint by email
+        </button>
+      </div>
+      <button type="button" onClick={onPlayAgain} className={cn(TEXT_LINK, 'mt-2')}>
+        Play again
+      </button>
+    </div>
   );
 }
 
