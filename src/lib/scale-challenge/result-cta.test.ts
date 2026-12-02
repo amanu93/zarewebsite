@@ -33,7 +33,7 @@ describe('resultCta: one line per outcome', () => {
     expect(cta.text).toContain(fmtUsd(c.localAll - c.spent));
     // The same outcome on a mission without its own ask keeps the standard one.
     expect(resultCta(game(1, [E, E, E, E, E])).text).toBe(
-      "You'd save $57,400 against hiring locally. Want this plan for your real team?",
+      "You'd save $78,800 against hiring locally. Want this plan for your real team?",
     );
   });
 
@@ -56,15 +56,15 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('3. mostly local, within budget: quotes the days to full capacity', () => {
-    // Support mission: three local hires, one embedded, one outsourced. $57,800
-    // on $60,000; the slowest hire is 40 days.
-    const c = game(1, [E, O, L, L, L]);
+    // GTM mission: sales, marketing and customer success hired locally, both
+    // engineers embedded. $59,080 on $60,000; the slowest hire is 38 days.
+    const c = game(1, [L, L, L, E, E]);
     expect(c.nLocal).toBe(3);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('local:within');
     expect(cta.text).toBe(
-      'A strong team, but it took 40 days to get working. Want to see the version that starts in about two weeks?',
+      'A strong team, but it took 38 days to get working. Want to see the version that starts in about two weeks?',
     );
   });
 
@@ -76,7 +76,7 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('5. mostly outsourced, within budget', () => {
-    // Support mission, all five roles with an agency: $28,600 on $60,000.
+    // GTM mission, all five roles with an agency: $48,000 on $60,000.
     const c = game(1, [O, O, O, O, O]);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
@@ -96,14 +96,14 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('7. balanced, within budget: quotes the saving', () => {
-    // Support mission, 2 embedded / 2 local / 1 outsourced: $37,000 on $60,000.
+    // GTM mission, 2 embedded / 2 local / 1 outsourced: $55,960 on $60,000.
     const c = game(1, [E, L, L, O, E]);
     expect([c.nLocal, c.nOut, c.nEmb]).toEqual([2, 1, 2]);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('balanced:within');
     expect(cta.text).toBe(
-      "You'd save $39,800. Want to know which of your real roles to hire, outsource or embed?",
+      "You'd save $49,400. Want to know which of your real roles to hire, outsource or embed?",
     );
   });
 
@@ -133,7 +133,7 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('9. fallback: a value the message needs is missing', () => {
-    const local = game(1, [E, O, L, L, L]);
+    const local = game(1, [L, L, L, E, E]);
     expect(resultCta(local).key).toBe('local:within');
     expect(resultCta({ ...local, maxDeploy: 0 }).text).toBe(RESULT_CTA_FALLBACK);
     expect(resultCta({ ...local, maxDeploy: NaN }).text).toBe(RESULT_CTA_FALLBACK);
