@@ -15,8 +15,9 @@
  */
 
 export type RoleKey =
-  | 'be' | 'fe' | 'ux' | 'qa' | 'pm' | 'ops'
-  | 'cs1' | 'cs2' | 'sl' | 'da' | 'qt';
+  | 'be' | 'ai' | 'ux' | 'qa' | 'pm' | 'ops'
+  | 'cs1' | 'da'
+  | 'sales' | 'mkt' | 'csm' | 'gtm1' | 'gtm2';
 
 export type SourceIndex = 0 | 1 | 2; // local | outsourced | embedded
 
@@ -33,7 +34,7 @@ export interface Candidate {
  * Which mark sits on a level card. A key, not a component, so this file
  * stays plain data — the mapping to an icon lives with the UI that draws it.
  */
-export type MissionIcon = 'rocket' | 'support' | 'expand';
+export type MissionIcon = 'rocket' | 'growth' | 'expand';
 
 export interface Mission {
   name: string;
@@ -89,13 +90,14 @@ const mk = (
 ): Candidate => ({ name, monthly, deploy, skill, integ, flex });
 
 export const ROLES: Record<RoleKey, string> = {
-  be: 'Backend Engineer', fe: 'Frontend Engineer', ux: 'UI/UX Designer',
+  be: 'Backend & DevOps Engineer', ai: 'AI/ML Engineer', ux: 'UI/UX Designer',
   qa: 'QA Engineer', pm: 'Project Manager', ops: 'Operations Specialist',
-  cs1: 'Support Specialist', cs2: 'Support Specialist',
-  sl: 'Support Team Lead', da: 'Data Analyst', qt: 'QA & Training Lead',
+  cs1: 'Support Specialist', da: 'Data Analyst',
+  sales: 'Sales Lead', mkt: 'Marketing Specialist', csm: 'Customer Success Specialist',
+  gtm1: 'Senior GTM & Automation Engineer', gtm2: 'GTM & Automation Engineer',
 };
 
-export const LEAD_ROLES: RoleKey[] = ['pm', 'sl'];
+export const LEAD_ROLES: RoleKey[] = ['pm', 'sales'];
 
 /**
  * Per role: [local hire, outsourced package, embedded talent].
@@ -117,39 +119,55 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sl'];
  *   2025; project management specialists May 2024), divided by 12, then by
  *   0.685, the wage share of total compensation for full-time private
  *   industry workers (BLS Employer Costs for Employee Compensation, June
- *   2026), rounded to $100. Occupations used: software developers (be), web
- *   developers (fe), web and digital interface designers (ux), software QA
+ *   2026), rounded to $100. Occupations used: software developers (be),
+ *   computer and information research scientists (ai), web and digital
+ *   interface designers (ux), software QA
  *   analysts and testers (qa), project management specialists (pm), business
  *   operations specialists (ops), first-line supervisors of office and
- *   administrative support workers (sl), customer service representatives
- *   (cs1, cs2), operations research analysts (da), training and development
- *   specialists (qt; from the CPS weekly median, the weakest of these).
+ *   customer service representatives (cs1, csm), operations research
+ *   analysts (da), sales representatives of services (sales), market
+ *   research analysts and marketing specialists (mkt), software developers
+ *   (gtm1) and computer systems analysts (gtm2).
  * - Outsourced: an ESTIMATE, not a sourced figure. The midpoint of published
  *   2026 agency hourly rates, averaged across India, the Philippines, Ukraine
  *   and Europe, at 160 hours: engineers ~$53, project manager ~$44, designer
  *   ~$37, QA ~$31, support agent ~$15. No published rates were found for
- *   ops, sl, da and qt, which are scaled from the nearest role.
+ *   ops, sl, da and qt, which are scaled from the nearest role, nor for the
+ *   AI/ML engineer, set at ~$65 (the engineer rate plus a specialist premium).
+ *
+ * ROLES were revised on 2026-12-02, on instruction: the SaaS mission drops
+ * the Frontend Engineer for an AI/ML Engineer (Zare Level III, $5,600), and
+ * the Backend Engineer becomes Backend & DevOps (both $4,000 at Level III).
+ * The support mission became "Scale Your GTM & Sales Team", staffed like the
+ * largest Growth Pod (two sales and marketing people, a customer success
+ * person, a senior and a second GTM/automation engineer). Zare prices for
+ * it: Sales Lead at SDR III ($2,240), Marketing Specialist III ($2,560),
+ * Customer Success at Executive / Virtual Assistant III ($2,240), and the
+ * two engineers at Full Stack III ($4,000) and II ($2,240), the nearest
+ * lines in the schedule. Agency prices for these five are estimates too.
  *
  * The one rule to keep if these change: for every role, embedded is the
  * cheapest option (scale-challenge/engine.test.ts checks it).
  */
 export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
   be: [mk('Daniel Kim', 16500, 45, 92, 98, 45), mk('MVP Development Team', 8500, 14, 91, 72, 75), mk('Arjun Mehta', 4000, 14, 90, 94, 95)],
-  fe: [mk('Sarah Lowell', 11300, 42, 90, 97, 45), mk('Frontend Build Package', 8500, 13, 90, 71, 75), mk('Lena Petrova', 4000, 12, 89, 93, 95)],
+  ai: [mk('Sarah Lowell', 17100, 45, 91, 97, 45), mk('AI Build Team', 10400, 14, 91, 71, 75), mk('Lena Petrova', 5600, 14, 90, 93, 95)],
   ux: [mk('Marcus Webb', 12700, 40, 89, 96, 46), mk('UI/UX Design Sprint', 5900, 10, 92, 70, 78), mk('Camila Reyes', 2880, 14, 88, 92, 94)],
   qa: [mk('Priya Nair', 12700, 38, 88, 96, 46), mk('QA & Testing Package', 4900, 12, 89, 71, 77), mk('Tomás Silva', 2560, 10, 87, 93, 95)],
   pm: [mk('James Okafor', 12300, 44, 93, 98, 44), mk('Delivery Management Retainer', 7000, 14, 88, 68, 74), mk('Nadia Hassan', 3200, 14, 90, 92, 94)],
   ops: [mk('Emily Chen', 10100, 40, 89, 96, 45), mk('Operations Setup Project', 2900, 12, 88, 70, 76), mk('Kwame Boateng', 2500, 12, 88, 93, 95)],
-  sl: [mk('Rachel Torres', 8500, 38, 91, 97, 45), mk('Support Operation Package', 3400, 10, 87, 69, 76), mk('Ana Oliveira', 2000, 10, 89, 93, 95)],
   cs1: [mk('Kevin Walsh', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 85, 70, 78), mk('Rhea Santos', 1600, 8, 86, 92, 95)],
-  cs2: [mk('Dana Brooks', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 84, 70, 78), mk('Yusuf Adeyemi', 1600, 8, 86, 92, 95)],
   da: [mk('Alex Fontaine', 10800, 42, 90, 96, 45), mk('Data Migration Project', 6400, 13, 89, 71, 76), mk('Ivan Marinov', 3000, 14, 89, 92, 94)],
-  qt: [mk('Monica Reed', 9000, 38, 88, 96, 46), mk('Training Program Package', 3200, 11, 86, 69, 76), mk('Grace Njeri', 2000, 10, 87, 92, 95)],
+  sales: [mk('Rachel Torres', 8300, 38, 91, 97, 45), mk('Outbound Sales Package', 3200, 10, 87, 69, 76), mk('Ana Oliveira', 2240, 10, 89, 93, 95)],
+  mkt: [mk('Dana Brooks', 9600, 38, 88, 96, 46), mk('Marketing Retainer', 3500, 11, 87, 69, 76), mk('Grace Njeri', 2560, 10, 87, 92, 95)],
+  csm: [mk('Monica Reed', 5400, 35, 86, 95, 47), mk('Customer Success Operation', 2400, 9, 85, 70, 78), mk('Yusuf Adeyemi', 2240, 8, 86, 92, 95)],
+  gtm1: [mk('Victor Almeida', 16500, 45, 92, 98, 45), mk('RevOps Automation Team', 8500, 14, 91, 72, 75), mk('Selam Tesfaye', 4000, 14, 90, 94, 95)],
+  gtm2: [mk('Nina Kowalski', 12900, 42, 89, 96, 45), mk('CRM Integration Package', 6400, 13, 89, 71, 76), mk('Biruk Haile', 2240, 12, 88, 93, 95)],
 };
 
 export const MISSIONS: Mission[] = [
-  { name: 'Launch a SaaS Product', glyph: '01', icon: 'rocket', iconBg: 'linear-gradient(135deg,#40c1c7,#1a737a)', desc: 'Ship a product MVP before the runway clock runs out.', budget: 100000, days: 90, goal: 'Ship MVP in 90 days', roles: ['pm', 'be', 'fe', 'ux', 'qa'], stars: 2 },
-  { name: 'Scale Customer Support', glyph: '02', icon: 'support', iconBg: 'linear-gradient(135deg,#4facfe,#1e6fd9)', desc: 'Ticket volume tripled overnight. Build a support org that keeps CSAT above 90%.', budget: 60000, days: 60, goal: 'CSAT ≥ 90% at 3× volume', roles: ['sl', 'cs1', 'cs2', 'qt', 'ops'], stars: 3 },
+  { name: 'Launch a SaaS Product', glyph: '01', icon: 'rocket', iconBg: 'linear-gradient(135deg,#40c1c7,#1a737a)', desc: 'Ship a product MVP before the runway clock runs out.', budget: 100000, days: 90, goal: 'Ship MVP in 90 days', roles: ['pm', 'be', 'ai', 'ux', 'qa'], stars: 2 },
+  { name: 'Scale Your GTM & Sales Team', glyph: '02', icon: 'growth', iconBg: 'linear-gradient(135deg,#4facfe,#1e6fd9)', desc: 'Demand is outrunning the team. Add sales, marketing and automation capacity before the quarter closes.', budget: 60000, days: 60, goal: 'GTM team fully staffed', roles: ['sales', 'mkt', 'csm', 'gtm1', 'gtm2'], stars: 3 },
   { name: 'Expand Operations Fast', glyph: '03', icon: 'expand', iconBg: 'linear-gradient(135deg,#10cfd1,#0e8f91)', desc: 'New market, new region. Stand up an operations backbone in one quarter.', budget: 80000, days: 75, goal: 'Ops live in new region', roles: ['pm', 'ops', 'da', 'be', 'cs1'], stars: 3 },
 ];
 

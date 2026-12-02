@@ -29,16 +29,16 @@ describe('resultCta: one line per outcome', () => {
     const c = game(0, [E, E, E, E, E]);
     const cta = resultCta(c);
     expect(cta.key).toBe('embedded:within');
-    expect(cta.text).toBe(`You'd save $146,600 against hiring locally. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`You'd save $159,200 against hiring locally. ${SAAS_ASK}`);
     expect(cta.text).toContain(fmtUsd(c.localAll - c.spent));
     // The same outcome on a mission without its own ask keeps the standard one.
     expect(resultCta(game(1, [E, E, E, E, E])).text).toBe(
-      "You'd save $57,400 against hiring locally. Want this plan for your real team?",
+      "You'd save $78,800 against hiring locally. Want this plan for your real team?",
     );
   });
 
   it('2. mostly embedded, over budget', () => {
-    // Three embedded, the designer and QA hired locally: $109,800 on $100,000.
+    // Three embedded, the designer and QA hired locally: $114,600 on $100,000.
     const c = game(0, [E, E, E, L, L]);
     expect(c.nEmb).toBe(3);
     expect(c.spent).toBeGreaterThan(c.m.budget);
@@ -56,15 +56,15 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('3. mostly local, within budget: quotes the days to full capacity', () => {
-    // Support mission: three local hires, one embedded, one outsourced. $57,800
-    // on $60,000; the slowest hire is 40 days.
-    const c = game(1, [E, O, L, L, L]);
+    // GTM mission: sales, marketing and customer success hired locally, both
+    // engineers embedded. $59,080 on $60,000; the slowest hire is 38 days.
+    const c = game(1, [L, L, L, E, E]);
     expect(c.nLocal).toBe(3);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('local:within');
     expect(cta.text).toBe(
-      'A strong team, but it took 40 days to get working. Want to see the version that starts in about two weeks?',
+      'A strong team, but it took 38 days to get working. Want to see the version that starts in about two weeks?',
     );
   });
 
@@ -72,11 +72,11 @@ describe('resultCta: one line per outcome', () => {
     const c = game(0, [L, L, L, L, L]);
     const cta = resultCta(c);
     expect(cta.key).toBe('local:over');
-    expect(cta.text).toBe(`The same team with embedded talent would cost $49,900. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`The same team with embedded talent would cost $54,700. ${SAAS_ASK}`);
   });
 
   it('5. mostly outsourced, within budget', () => {
-    // Support mission, all five roles with an agency: $28,600 on $60,000.
+    // GTM mission, all five roles with an agency: $48,000 on $60,000.
     const c = game(1, [O, O, O, O, O]);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
@@ -91,19 +91,19 @@ describe('resultCta: one line per outcome', () => {
     const cta = resultCta(c);
     expect(cta.key).toBe('outsourced:over');
     expect(cta.text).toBe(
-      `This mix comes to $104,400. Embedded, the same team would cost $49,900. ${SAAS_ASK}`,
+      `This mix comes to $110,100. Embedded, the same team would cost $54,700. ${SAAS_ASK}`,
     );
   });
 
   it('7. balanced, within budget: quotes the saving', () => {
-    // Support mission, 2 embedded / 2 local / 1 outsourced: $37,000 on $60,000.
+    // GTM mission, 2 embedded / 2 local / 1 outsourced: $55,960 on $60,000.
     const c = game(1, [E, L, L, O, E]);
     expect([c.nLocal, c.nOut, c.nEmb]).toEqual([2, 1, 2]);
     expect(c.spent).toBeLessThanOrEqual(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('balanced:within');
     expect(cta.text).toBe(
-      "You'd save $39,800. Want to know which of your real roles to hire, outsource or embed?",
+      "You'd save $49,400. Want to know which of your real roles to hire, outsource or embed?",
     );
   });
 
@@ -113,7 +113,7 @@ describe('resultCta: one line per outcome', () => {
     expect(c.spent).toBeGreaterThan(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('balanced:over');
-    expect(cta.text).toBe(`Right idea, wrong mix. The same team embedded would cost $49,900. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`Right idea, wrong mix. The same team embedded would cost $54,700. ${SAAS_ASK}`);
   });
 
   it('9. fallback: a savings line with no saving to quote', () => {
@@ -133,7 +133,7 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('9. fallback: a value the message needs is missing', () => {
-    const local = game(1, [E, O, L, L, L]);
+    const local = game(1, [L, L, L, E, E]);
     expect(resultCta(local).key).toBe('local:within');
     expect(resultCta({ ...local, maxDeploy: 0 }).text).toBe(RESULT_CTA_FALLBACK);
     expect(resultCta({ ...local, maxDeploy: NaN }).text).toBe(RESULT_CTA_FALLBACK);

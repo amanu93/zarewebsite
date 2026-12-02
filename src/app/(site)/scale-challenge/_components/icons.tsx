@@ -1,7 +1,8 @@
 import {
-  IconBrowser, IconBug, IconBuildingSkyscraper, IconCalendarDue, IconChartBar, IconClipboardList,
-  IconHeadset, IconMessageCircle, IconPalette, IconRocket, IconSchool, IconServer, IconSettings,
-  IconTrendingDown, IconUserCheck, IconUsersPlus, IconWorld,
+  IconBug, IconBuildingSkyscraper, IconCalendarDue, IconChartBar, IconClipboardList, IconCpu,
+  IconHeartHandshake, IconMessageCircle, IconPalette, IconPhoneCall, IconPlugConnected, IconRocket,
+  IconServer, IconSettings, IconSettingsAutomation, IconSpeakerphone, IconTrendingDown,
+  IconTrendingUp, IconUserCheck, IconUsersPlus, IconWorld,
   type Icon,
 } from '@tabler/icons-react';
 
@@ -15,7 +16,7 @@ import type { MissionIcon, RoleKey, Source } from '@/content/scale-challenge';
  */
 export const MISSION_ICONS: Record<MissionIcon, Icon> = {
   rocket: IconRocket,
-  support: IconHeadset,
+  growth: IconTrendingUp,
   expand: IconWorld,
 };
 
@@ -28,15 +29,17 @@ export const SOURCE_ICONS: Record<Source['key'], Icon> = {
 export const ROLE_ICONS: Record<RoleKey, Icon> = {
   pm: IconClipboardList,
   be: IconServer,
-  fe: IconBrowser,
+  ai: IconCpu,
   ux: IconPalette,
   qa: IconBug,
   ops: IconSettings,
-  sl: IconHeadset,
   cs1: IconMessageCircle,
-  cs2: IconMessageCircle,
   da: IconChartBar,
-  qt: IconSchool,
+  sales: IconPhoneCall,
+  mkt: IconSpeakerphone,
+  csm: IconHeartHandshake,
+  gtm1: IconSettingsAutomation,
+  gtm2: IconPlugConnected,
 };
 
 /** Indexes match EVENTS. */
