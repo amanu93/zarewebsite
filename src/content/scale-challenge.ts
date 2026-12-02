@@ -129,7 +129,8 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sales'];
  *   AI/ML engineer, set at ~$65 (the engineer rate plus a specialist
  *   premium), or for the GTM mission's roles, scaled from the nearest role.
  *
- * ROLES were revised on 2026-12-02, on instruction: the SaaS mission drops
+ * ROLES were revised on 2026-12-02, on instruction: the build mission (then "Launch a SaaS Product", renamed
+ * "Build Your Tech" the same day to cover products, AI agents and automations) drops
  * the Frontend Engineer for an AI/ML Engineer (Zare Level III, $5,600), and
  * the Backend Engineer becomes Backend & DevOps (both $4,000 at Level III).
  * The support mission became "Scale Your GTM & Sales Team", staffed like the
@@ -146,7 +147,7 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sales'];
  * cheapest option (scale-challenge/engine.test.ts checks it).
  */
 export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
-  be: [mk('Daniel Kim', 16500, 45, 92, 98, 45), mk('MVP Development Team', 8500, 14, 91, 72, 75), mk('Arjun Mehta', 4000, 14, 90, 94, 95)],
+  be: [mk('Daniel Kim', 16500, 45, 92, 98, 45), mk('Product Development Team', 8500, 14, 91, 72, 75), mk('Arjun Mehta', 4000, 14, 90, 94, 95)],
   ai: [mk('Sarah Lowell', 17100, 45, 91, 97, 45), mk('AI Build Team', 10400, 14, 91, 71, 75), mk('Lena Petrova', 5600, 14, 90, 93, 95)],
   ux: [mk('Marcus Webb', 12700, 40, 89, 96, 46), mk('UI/UX Design Sprint', 5900, 10, 92, 70, 78), mk('Camila Reyes', 2880, 14, 88, 92, 94)],
   qa: [mk('Priya Nair', 12700, 38, 88, 96, 46), mk('QA & Testing Package', 4900, 12, 89, 71, 77), mk('Tomás Silva', 2560, 10, 87, 93, 95)],
@@ -159,7 +160,7 @@ export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
 };
 
 export const MISSIONS: Mission[] = [
-  { name: 'Launch a SaaS Product', glyph: '01', icon: 'rocket', iconBg: 'linear-gradient(135deg,#40c1c7,#1a737a)', desc: 'Ship a product MVP before the runway clock runs out.', budget: 100000, days: 90, goal: 'Ship MVP in 90 days', roles: ['pm', 'be', 'ai', 'ux', 'qa'], stars: 2 },
+  { name: 'Build Your Tech', glyph: '01', icon: 'rocket', iconBg: 'linear-gradient(135deg,#40c1c7,#1a737a)', desc: 'A product, an AI agent or an automation. Ship the first version before the runway clock runs out.', budget: 100000, days: 90, goal: 'Ship v1 in 90 days', roles: ['pm', 'be', 'ai', 'ux', 'qa'], stars: 2 },
   { name: 'Scale Your GTM & Sales Team', glyph: '02', icon: 'growth', iconBg: 'linear-gradient(135deg,#4facfe,#1e6fd9)', desc: 'Demand is outrunning the team. Add sales, marketing and automation capacity before the quarter closes.', budget: 60000, days: 60, goal: 'GTM team fully staffed', roles: ['sales', 'mkt', 'csm', 'gtm1', 'gtm2'], stars: 3 },
 ];
 
@@ -330,12 +331,12 @@ export const RESULT_CTA_COPY: Record<ResultCtaKey, { lead: string; ask: string }
 
 /**
  * A mission can swap the ask for its own, keeping the outcome's lead. Keyed by
- * mission name (MISSIONS[n].name). The SaaS mission is "ship an MVP", so its
+ * mission name (MISSIONS[n].name). The build mission is about shipping tech, so its
  * ask sells both halves of the firm: building the product, and the team.
  */
 export const RESULT_CTA_MISSION_ASK: Record<string, string> = {
-  'Launch a SaaS Product':
-    'Shipping an MVP for real? Zare builds it with you, or staffs the team that does.',
+  'Build Your Tech':
+    'Building it for real? Zare builds it with you, or staffs the team that does.',
 };
 
 export const RESULT_CTA_FALLBACK = 'Want to see the mix that fits your real team?';
