@@ -184,7 +184,8 @@ function Field({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id}>
-        <MonoLabel muted size="caption">
+        {/* White, not muted: these are the only labels on the form. */}
+        <MonoLabel size="caption" className="text-on-dark-strong">
           {label}
         </MonoLabel>
       </label>
