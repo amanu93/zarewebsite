@@ -303,7 +303,7 @@ export const RESULT_CTA_COPY: Record<ResultCtaKey, { lead: string; ask: string }
     ask: 'Want the same speed with people inside your team?',
   },
   'outsourced:over': {
-    lead: 'Agency margins put this at {yourCost}. Embedded, the same team would cost {embeddedCost}.',
+    lead: 'This mix comes to {yourCost}. Embedded, the same team would cost {embeddedCost}.',
     ask: 'Want to see how?',
   },
   'balanced:within': {

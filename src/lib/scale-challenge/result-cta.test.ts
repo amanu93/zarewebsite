@@ -91,7 +91,7 @@ describe('resultCta: one line per outcome', () => {
     const cta = resultCta(c);
     expect(cta.key).toBe('outsourced:over');
     expect(cta.text).toBe(
-      `Agency margins put this at $104,400. Embedded, the same team would cost $49,900. ${SAAS_ASK}`,
+      `This mix comes to $104,400. Embedded, the same team would cost $49,900. ${SAAS_ASK}`,
     );
   });
 
