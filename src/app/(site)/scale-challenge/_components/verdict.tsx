@@ -86,7 +86,7 @@ export function Verdict({
 
   return (
     <div>
-      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+      <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
         <Eyebrow>{over ? 'Mission complete, over budget' : 'Mission accomplished'}</Eyebrow>
         <Heading level={1} size="display-3" className="mt-5 text-on-dark-strong">
           {arch}
