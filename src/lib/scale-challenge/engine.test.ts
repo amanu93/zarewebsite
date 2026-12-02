@@ -8,6 +8,15 @@ const full = (mi: number, si: 0 | 1 | 2): TeamState => ({
   mods: { ...EMPTY_MODS },
 });
 
+describe('talent prices', () => {
+  it('embedded is the cheapest option for every role, and a local hire the dearest', () => {
+    for (const [local, outsourced, embedded] of Object.values(TALENT)) {
+      expect(embedded.monthly).toBeLessThan(outsourced.monthly);
+      expect(outsourced.monthly).toBeLessThan(local.monthly);
+    }
+  });
+});
+
 describe('calc', () => {
   it('computes spend as monthly total × months × costMult', () => {
     const st = full(0, 2); // all embedded, mission 0 (90 days = 3 months)
