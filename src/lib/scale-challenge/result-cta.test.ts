@@ -47,10 +47,10 @@ describe('resultCta: one line per outcome', () => {
     expect(cta.text).toBe(
       `Right people, but one or two seats cost too much. A swap or two brings this in on budget. ${SAAS_ASK}`,
     );
-    // Operations mission, analyst and backend hired locally: $86,500 on $80,000.
-    const ops = game(2, [E, E, L, L, E]);
-    expect(resultCta(ops).key).toBe('embedded:over');
-    expect(resultCta(ops).text).toBe(
+    // GTM mission, both engineers hired locally: $72,880 on $60,000.
+    const gtm = game(1, [E, E, E, L, L]);
+    expect(resultCta(gtm).key).toBe('embedded:over');
+    expect(resultCta(gtm).text).toBe(
       'Right people, but one or two seats cost too much. A swap or two brings this in on budget. Want us to map it for your team?',
     );
   });
@@ -144,7 +144,7 @@ describe('resultCta: one line per outcome', () => {
 });
 
 describe('resultCta: every game a player can actually finish', () => {
-  // All 243 teams on all 3 missions, filled in role order, through both
+  // All 243 teams on every mission, filled in role order, through both
   // events with every choice: the event effects are the game's own.
   const finished: Calc[] = [];
   for (let mi = 0; mi < MISSIONS.length; mi++) {
@@ -171,7 +171,7 @@ describe('resultCta: every game a player can actually finish', () => {
   }
 
   it('produces a complete, well-formed line every time', () => {
-    expect(finished).toHaveLength(3 * 243 * 4);
+    expect(finished).toHaveLength(MISSIONS.length * 243 * 4);
     const seen = new Map<string, number>();
     let fallbacks = 0;
     for (const c of finished) {

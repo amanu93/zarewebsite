@@ -15,8 +15,7 @@
  */
 
 export type RoleKey =
-  | 'be' | 'ai' | 'ux' | 'qa' | 'pm' | 'ops'
-  | 'cs1' | 'da'
+  | 'be' | 'ai' | 'ux' | 'qa' | 'pm'
   | 'sales' | 'mkt' | 'csm' | 'gtm1' | 'gtm2';
 
 export type SourceIndex = 0 | 1 | 2; // local | outsourced | embedded
@@ -34,7 +33,7 @@ export interface Candidate {
  * Which mark sits on a level card. A key, not a component, so this file
  * stays plain data — the mapping to an icon lives with the UI that draws it.
  */
-export type MissionIcon = 'rocket' | 'growth' | 'expand';
+export type MissionIcon = 'rocket' | 'growth';
 
 export interface Mission {
   name: string;
@@ -91,8 +90,7 @@ const mk = (
 
 export const ROLES: Record<RoleKey, string> = {
   be: 'Backend & DevOps Engineer', ai: 'AI/ML Engineer', ux: 'UI/UX Designer',
-  qa: 'QA Engineer', pm: 'Project Manager', ops: 'Operations Specialist',
-  cs1: 'Support Specialist', da: 'Data Analyst',
+  qa: 'QA Engineer', pm: 'Project Manager',
   sales: 'Sales Lead', mkt: 'Marketing Specialist', csm: 'Customer Success Specialist',
   gtm1: 'Senior GTM & Automation Engineer', gtm2: 'GTM & Automation Engineer',
 };
@@ -110,30 +108,26 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sales'];
  *
  * - Embedded (Zare): the Level III monthly rate (160 hrs) from "Zare
  *   Innovations Services and Pricing", November 2026. Roles with no line in
- *   that schedule were set by the founder: Operations Specialist $2,500,
- *   Support Team Lead $2,000, Data Analyst $3,000, QA & Training Lead $2,000,
- *   Support Specialist $1,600 (the Executive / Virtual Assistant II rate).
+ *   that schedule use the nearest line (see the 2026-12-02 notes below).
  *   Zare's fee is all-in, so the two options below are full cost as well.
  * - Local hire: the full monthly cost of a US employee. BLS median annual
  *   salary for the nearest occupation (Occupational Outlook Handbook, May
  *   2025; project management specialists May 2024), divided by 12, then by
  *   0.685, the wage share of total compensation for full-time private
  *   industry workers (BLS Employer Costs for Employee Compensation, June
- *   2026), rounded to $100. Occupations used: software developers (be),
- *   computer and information research scientists (ai), web and digital
- *   interface designers (ux), software QA
- *   analysts and testers (qa), project management specialists (pm), business
- *   operations specialists (ops), first-line supervisors of office and
- *   customer service representatives (cs1, csm), operations research
- *   analysts (da), sales representatives of services (sales), market
- *   research analysts and marketing specialists (mkt), software developers
- *   (gtm1) and computer systems analysts (gtm2).
+ *   2026), rounded to $100. Occupations used: software developers (be,
+ *   gtm1), computer and information research scientists (ai), web and
+ *   digital interface designers (ux), software QA analysts and testers (qa),
+ *   project management specialists (pm), sales representatives of services
+ *   (sales), market research analysts and marketing specialists (mkt),
+ *   customer service representatives (csm) and computer systems analysts
+ *   (gtm2).
  * - Outsourced: an ESTIMATE, not a sourced figure. The midpoint of published
  *   2026 agency hourly rates, averaged across India, the Philippines, Ukraine
  *   and Europe, at 160 hours: engineers ~$53, project manager ~$44, designer
- *   ~$37, QA ~$31, support agent ~$15. No published rates were found for
- *   ops, sl, da and qt, which are scaled from the nearest role, nor for the
- *   AI/ML engineer, set at ~$65 (the engineer rate plus a specialist premium).
+ *   ~$37, QA ~$31, support agent ~$15. No published rate was found for the
+ *   AI/ML engineer, set at ~$65 (the engineer rate plus a specialist
+ *   premium), or for the GTM mission's roles, scaled from the nearest role.
  *
  * ROLES were revised on 2026-12-02, on instruction: the SaaS mission drops
  * the Frontend Engineer for an AI/ML Engineer (Zare Level III, $5,600), and
@@ -145,6 +139,8 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sales'];
  * Customer Success at Executive / Virtual Assistant III ($2,240), and the
  * two engineers at Full Stack III ($4,000) and II ($2,240), the nearest
  * lines in the schedule. Agency prices for these five are estimates too.
+ * The third mission, "Expand Operations Fast", was removed the same day,
+ * with the three roles only it used; the game now has two missions.
  *
  * The one rule to keep if these change: for every role, embedded is the
  * cheapest option (scale-challenge/engine.test.ts checks it).
@@ -155,9 +151,6 @@ export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
   ux: [mk('Marcus Webb', 12700, 40, 89, 96, 46), mk('UI/UX Design Sprint', 5900, 10, 92, 70, 78), mk('Camila Reyes', 2880, 14, 88, 92, 94)],
   qa: [mk('Priya Nair', 12700, 38, 88, 96, 46), mk('QA & Testing Package', 4900, 12, 89, 71, 77), mk('Tomás Silva', 2560, 10, 87, 93, 95)],
   pm: [mk('James Okafor', 12300, 44, 93, 98, 44), mk('Delivery Management Retainer', 7000, 14, 88, 68, 74), mk('Nadia Hassan', 3200, 14, 90, 92, 94)],
-  ops: [mk('Emily Chen', 10100, 40, 89, 96, 45), mk('Operations Setup Project', 2900, 12, 88, 70, 76), mk('Kwame Boateng', 2500, 12, 88, 93, 95)],
-  cs1: [mk('Kevin Walsh', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 85, 70, 78), mk('Rhea Santos', 1600, 8, 86, 92, 95)],
-  da: [mk('Alex Fontaine', 10800, 42, 90, 96, 45), mk('Data Migration Project', 6400, 13, 89, 71, 76), mk('Ivan Marinov', 3000, 14, 89, 92, 94)],
   sales: [mk('Rachel Torres', 8300, 38, 91, 97, 45), mk('Outbound Sales Package', 3200, 10, 87, 69, 76), mk('Ana Oliveira', 2240, 10, 89, 93, 95)],
   mkt: [mk('Dana Brooks', 9600, 38, 88, 96, 46), mk('Marketing Retainer', 3500, 11, 87, 69, 76), mk('Grace Njeri', 2560, 10, 87, 92, 95)],
   csm: [mk('Monica Reed', 5400, 35, 86, 95, 47), mk('Customer Success Operation', 2400, 9, 85, 70, 78), mk('Yusuf Adeyemi', 2240, 8, 86, 92, 95)],
@@ -168,7 +161,6 @@ export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
 export const MISSIONS: Mission[] = [
   { name: 'Launch a SaaS Product', glyph: '01', icon: 'rocket', iconBg: 'linear-gradient(135deg,#40c1c7,#1a737a)', desc: 'Ship a product MVP before the runway clock runs out.', budget: 100000, days: 90, goal: 'Ship MVP in 90 days', roles: ['pm', 'be', 'ai', 'ux', 'qa'], stars: 2 },
   { name: 'Scale Your GTM & Sales Team', glyph: '02', icon: 'growth', iconBg: 'linear-gradient(135deg,#4facfe,#1e6fd9)', desc: 'Demand is outrunning the team. Add sales, marketing and automation capacity before the quarter closes.', budget: 60000, days: 60, goal: 'GTM team fully staffed', roles: ['sales', 'mkt', 'csm', 'gtm1', 'gtm2'], stars: 3 },
-  { name: 'Expand Operations Fast', glyph: '03', icon: 'expand', iconBg: 'linear-gradient(135deg,#10cfd1,#0e8f91)', desc: 'New market, new region. Stand up an operations backbone in one quarter.', budget: 80000, days: 75, goal: 'Ops live in new region', roles: ['pm', 'ops', 'da', 'be', 'cs1'], stars: 3 },
 ];
 
 /**

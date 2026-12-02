@@ -1,8 +1,8 @@
 import {
-  IconBug, IconBuildingSkyscraper, IconCalendarDue, IconChartBar, IconClipboardList, IconCpu,
-  IconHeartHandshake, IconMessageCircle, IconPalette, IconPhoneCall, IconPlugConnected, IconRocket,
-  IconServer, IconSettings, IconSettingsAutomation, IconSpeakerphone, IconTrendingDown,
-  IconTrendingUp, IconUserCheck, IconUsersPlus, IconWorld,
+  IconBug, IconBuildingSkyscraper, IconCalendarDue, IconClipboardList, IconCpu,
+  IconHeartHandshake, IconPalette, IconPhoneCall, IconPlugConnected, IconRocket,
+  IconServer, IconSettingsAutomation, IconSpeakerphone, IconTrendingDown,
+  IconTrendingUp, IconUserCheck, IconUsersPlus,
   type Icon,
 } from '@tabler/icons-react';
 
@@ -17,7 +17,6 @@ import type { MissionIcon, RoleKey, Source } from '@/content/scale-challenge';
 export const MISSION_ICONS: Record<MissionIcon, Icon> = {
   rocket: IconRocket,
   growth: IconTrendingUp,
-  expand: IconWorld,
 };
 
 export const SOURCE_ICONS: Record<Source['key'], Icon> = {
@@ -32,9 +31,6 @@ export const ROLE_ICONS: Record<RoleKey, Icon> = {
   ai: IconCpu,
   ux: IconPalette,
   qa: IconBug,
-  ops: IconSettings,
-  cs1: IconMessageCircle,
-  da: IconChartBar,
   sales: IconPhoneCall,
   mkt: IconSpeakerphone,
   csm: IconHeartHandshake,
