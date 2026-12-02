@@ -101,8 +101,10 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sl'];
  * Per role: [local hire, outsourced package, embedded talent].
  *
  * MONTHLY PRICES were re-based on 2026-12-02, on instruction; they are no
- * longer the mockup's. Deploy days and the skill/integration/flexibility
- * stats are still the mockup's.
+ * longer the mockup's. The skill/integration/flexibility stats and the local
+ * and outsourced deploy days are still the mockup's. Embedded deploy days
+ * were doubled the same day (4-7 became 8-14) so that Zare promises "up to
+ * 2 weeks", in line with the 1-2 weeks in the Services and Pricing schedule.
  *
  * - Embedded (Zare): the Level III monthly rate (160 hrs) from "Zare
  *   Innovations Services and Pricing", November 2026. Roles with no line in
@@ -132,17 +134,17 @@ export const LEAD_ROLES: RoleKey[] = ['pm', 'sl'];
  * cheapest option (scale-challenge/engine.test.ts checks it).
  */
 export const TALENT: Record<RoleKey, [Candidate, Candidate, Candidate]> = {
-  be: [mk('Daniel Kim', 16500, 45, 92, 98, 45), mk('MVP Development Team', 8500, 14, 91, 72, 75), mk('Arjun Mehta', 4000, 7, 90, 94, 95)],
-  fe: [mk('Sarah Lowell', 11300, 42, 90, 97, 45), mk('Frontend Build Package', 8500, 13, 90, 71, 75), mk('Lena Petrova', 4000, 6, 89, 93, 95)],
-  ux: [mk('Marcus Webb', 12700, 40, 89, 96, 46), mk('UI/UX Design Sprint', 5900, 10, 92, 70, 78), mk('Camila Reyes', 2880, 7, 88, 92, 94)],
-  qa: [mk('Priya Nair', 12700, 38, 88, 96, 46), mk('QA & Testing Package', 4900, 12, 89, 71, 77), mk('Tomás Silva', 2560, 5, 87, 93, 95)],
-  pm: [mk('James Okafor', 12300, 44, 93, 98, 44), mk('Delivery Management Retainer', 7000, 14, 88, 68, 74), mk('Nadia Hassan', 3200, 7, 90, 92, 94)],
-  ops: [mk('Emily Chen', 10100, 40, 89, 96, 45), mk('Operations Setup Project', 2900, 12, 88, 70, 76), mk('Kwame Boateng', 2500, 6, 88, 93, 95)],
-  sl: [mk('Rachel Torres', 8500, 38, 91, 97, 45), mk('Support Operation Package', 3400, 10, 87, 69, 76), mk('Ana Oliveira', 2000, 5, 89, 93, 95)],
-  cs1: [mk('Kevin Walsh', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 85, 70, 78), mk('Rhea Santos', 1600, 4, 86, 92, 95)],
-  cs2: [mk('Dana Brooks', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 84, 70, 78), mk('Yusuf Adeyemi', 1600, 4, 86, 92, 95)],
-  da: [mk('Alex Fontaine', 10800, 42, 90, 96, 45), mk('Data Migration Project', 6400, 13, 89, 71, 76), mk('Ivan Marinov', 3000, 7, 89, 92, 94)],
-  qt: [mk('Monica Reed', 9000, 38, 88, 96, 46), mk('Training Program Package', 3200, 11, 86, 69, 76), mk('Grace Njeri', 2000, 5, 87, 92, 95)],
+  be: [mk('Daniel Kim', 16500, 45, 92, 98, 45), mk('MVP Development Team', 8500, 14, 91, 72, 75), mk('Arjun Mehta', 4000, 14, 90, 94, 95)],
+  fe: [mk('Sarah Lowell', 11300, 42, 90, 97, 45), mk('Frontend Build Package', 8500, 13, 90, 71, 75), mk('Lena Petrova', 4000, 12, 89, 93, 95)],
+  ux: [mk('Marcus Webb', 12700, 40, 89, 96, 46), mk('UI/UX Design Sprint', 5900, 10, 92, 70, 78), mk('Camila Reyes', 2880, 14, 88, 92, 94)],
+  qa: [mk('Priya Nair', 12700, 38, 88, 96, 46), mk('QA & Testing Package', 4900, 12, 89, 71, 77), mk('Tomás Silva', 2560, 10, 87, 93, 95)],
+  pm: [mk('James Okafor', 12300, 44, 93, 98, 44), mk('Delivery Management Retainer', 7000, 14, 88, 68, 74), mk('Nadia Hassan', 3200, 14, 90, 92, 94)],
+  ops: [mk('Emily Chen', 10100, 40, 89, 96, 45), mk('Operations Setup Project', 2900, 12, 88, 70, 76), mk('Kwame Boateng', 2500, 12, 88, 93, 95)],
+  sl: [mk('Rachel Torres', 8500, 38, 91, 97, 45), mk('Support Operation Package', 3400, 10, 87, 69, 76), mk('Ana Oliveira', 2000, 10, 89, 93, 95)],
+  cs1: [mk('Kevin Walsh', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 85, 70, 78), mk('Rhea Santos', 1600, 8, 86, 92, 95)],
+  cs2: [mk('Dana Brooks', 5400, 35, 86, 95, 47), mk('Customer Support Operation', 2400, 9, 84, 70, 78), mk('Yusuf Adeyemi', 1600, 8, 86, 92, 95)],
+  da: [mk('Alex Fontaine', 10800, 42, 90, 96, 45), mk('Data Migration Project', 6400, 13, 89, 71, 76), mk('Ivan Marinov', 3000, 14, 89, 92, 94)],
+  qt: [mk('Monica Reed', 9000, 38, 88, 96, 46), mk('Training Program Package', 3200, 11, 86, 69, 76), mk('Grace Njeri', 2000, 10, 87, 92, 95)],
 };
 
 export const MISSIONS: Mission[] = [
@@ -212,7 +214,7 @@ export const START_BODY =
 export const START_TRADEOFFS: [string, string, string] = [
   'Costs most, takes ~45 days, fully yours.',
   'Starts fast, agency runs it, margin costs you.',
-  'Vetted people inside your team in ~7 days.',
+  'Vetted people inside your team in up to 2 weeks.',
 ];
 
 export const START_WALKAWAY_TITLE = 'What you walk away with';
@@ -292,7 +294,7 @@ export const RESULT_CTA_COPY: Record<ResultCtaKey, { lead: string; ask: string }
   },
   'local:within': {
     lead: 'A strong team, but it took {days} days to get working.',
-    ask: 'Want to see the version that starts in about 7?',
+    ask: 'Want to see the version that starts in about two weeks?',
   },
   'local:over': {
     lead: 'The same team with embedded talent would cost {embeddedCost}.',

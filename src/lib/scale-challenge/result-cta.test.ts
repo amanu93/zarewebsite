@@ -64,7 +64,7 @@ describe('resultCta: one line per outcome', () => {
     const cta = resultCta(c);
     expect(cta.key).toBe('local:within');
     expect(cta.text).toBe(
-      'A strong team, but it took 40 days to get working. Want to see the version that starts in about 7?',
+      'A strong team, but it took 40 days to get working. Want to see the version that starts in about two weeks?',
     );
   });
 
@@ -211,15 +211,15 @@ describe('resultCta: every game a player can actually finish', () => {
     }
   });
 
-  it('keeps the fixed "about 7" in the local line honest', () => {
-    // The line contrasts the player's days with "about 7": every mission's
-    // fully embedded team is working within 7 days, and every mostly-local
-    // finish is slower than that.
+  it('keeps the fixed "about two weeks" in the local line honest', () => {
+    // The line contrasts the player's days with "about two weeks": every
+    // mission's fully embedded team is working within 14 days, and every
+    // mostly-local finish is slower than that.
     for (let mi = 0; mi < MISSIONS.length; mi++) {
-      expect(game(mi, [E, E, E, E, E]).maxDeploy).toBeLessThanOrEqual(7);
+      expect(game(mi, [E, E, E, E, E]).maxDeploy).toBeLessThanOrEqual(14);
     }
     for (const c of finished) {
-      if (resultCta(c).key === 'local:within') expect(c.maxDeploy).toBeGreaterThan(7);
+      if (resultCta(c).key === 'local:within') expect(c.maxDeploy).toBeGreaterThan(14);
     }
   });
 });
