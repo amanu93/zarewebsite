@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { IconArrowLeft, IconBolt, IconClock, IconPlayerPlay, IconUsers, IconWallet } from '@tabler/icons-react';
 
 import { ZareLogo } from '@/components/layout/logo';
 import { Container } from '@/components/layout/container';
@@ -18,6 +19,7 @@ import { applyEvents, NO_EVENTS, type EventChoices } from '@/lib/scale-challenge
 import { cn } from '@/lib/utils';
 import { BlueprintModal } from './blueprint-modal';
 import { useCalendlyHref, useCountTo, useReducedMotion } from './hooks';
+import { EVENT_ICONS, GameIcon, MISSION_ICONS, ROLE_ICONS, SOURCE_ICONS } from './icons';
 import { BAD, BTN_PRIMARY, TEXT_LINK, deployColor } from './shared';
 import { Verdict } from './verdict';
 
@@ -241,7 +243,7 @@ function MissionStep({
         {SOURCES.map((s, i) => (
           <div key={s.key}>
             <dt className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-2 w-2 shrink-0" style={{ background: s.color }} />
+              <GameIcon icon={SOURCE_ICONS[s.key]} color={s.color} />
               <MonoLabel size="caption">
                 <span style={{ color: s.color }}>{SOURCE_SHORT[i]}</span>
               </MonoLabel>
@@ -274,10 +276,13 @@ function MissionStep({
                   checked={on}
                   onChange={() => onMission(i)}
                 />
-                <MonoLabel muted size="caption">
-                  Level {mission.glyph} · difficulty {mission.stars}/5
-                </MonoLabel>
-                <span className="mt-1 font-display text-heading text-on-dark-strong">{mission.name}</span>
+                <span className="flex items-center justify-between gap-3">
+                  <MonoLabel muted size="caption">
+                    Level {mission.glyph} · difficulty {mission.stars}/5
+                  </MonoLabel>
+                  <GameIcon icon={MISSION_ICONS[mission.icon]} size={22} className="text-accent" />
+                </span>
+                <span className="mt-2 font-display text-heading text-on-dark-strong">{mission.name}</span>
                 <span className="mt-1 text-caption text-on-dark-muted">{mission.desc}</span>
               </label>
             );
@@ -290,7 +295,8 @@ function MissionStep({
           Budget <span className="text-on-dark-strong">{fmtUsd(m.budget)}</span> · Deadline{' '}
           <span className="text-on-dark-strong">{m.days} days</span> · {m.roles.length} roles
         </MonoLabel>
-        <button type="button" onClick={onStart} className={BTN_PRIMARY}>
+        <button type="button" onClick={onStart} className={cn(BTN_PRIMARY, 'gap-2')}>
+          <GameIcon icon={IconPlayerPlay} />
           {BUILDER_COPY.start}
         </button>
       </div>
@@ -315,8 +321,9 @@ function Progress({
   return (
     <div className="mb-10">
       <div className="flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack} className={TEXT_LINK}>
-          ← {BUILDER_COPY.back}
+        <button type="button" onClick={onBack} className={cn(TEXT_LINK, 'gap-1.5')}>
+          <GameIcon icon={IconArrowLeft} size={16} />
+          {BUILDER_COPY.back}
         </button>
         <MonoLabel muted size="caption">
           {c.m.name} · step {step} of {PLAY_STEPS}
@@ -337,7 +344,8 @@ function Progress({
       </div>
       <dl className="mt-4 grid grid-cols-3 gap-4">
         <div>
-          <dt>
+          <dt className="flex items-center gap-1.5 text-on-dark-muted">
+            <GameIcon icon={IconWallet} size={16} />
             <MonoLabel muted size="caption">Spent</MonoLabel>
           </dt>
           <dd className="mt-0.5">
@@ -348,7 +356,8 @@ function Progress({
           </dd>
         </div>
         <div>
-          <dt>
+          <dt className="flex items-center gap-1.5 text-on-dark-muted">
+            <GameIcon icon={IconClock} size={16} />
             <MonoLabel muted size="caption">Team working in</MonoLabel>
           </dt>
           <dd className="mt-0.5">
@@ -359,7 +368,8 @@ function Progress({
           </dd>
         </div>
         <div>
-          <dt>
+          <dt className="flex items-center gap-1.5 text-on-dark-muted">
+            <GameIcon icon={IconUsers} size={16} />
             <MonoLabel muted size="caption">Roles set</MonoLabel>
           </dt>
           <dd className="mt-0.5">
@@ -392,10 +402,13 @@ function RoleStep({
   return (
     <>
       <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
-        <MonoLabel muted>
-          Role {index + 1} of {total}
-          {LEAD_ROLES.includes(role) ? ' · team lead' : ''}
-        </MonoLabel>
+        <span className="flex items-center gap-2.5">
+          <GameIcon icon={ROLE_ICONS[role]} size={22} className="text-accent" />
+          <MonoLabel muted>
+            Role {index + 1} of {total}
+            {LEAD_ROLES.includes(role) ? ' · team lead' : ''}
+          </MonoLabel>
+        </span>
         <Heading level={1} size="display-3" className="mt-3 text-on-dark-strong">
           Who is your {ROLES[role]}?
         </Heading>
@@ -417,9 +430,12 @@ function RoleStep({
               style={on ? { borderColor: src.color, background: src.bg } : undefined}
             >
               <span className="flex min-h-6 items-center justify-between gap-2">
-                <MonoLabel>
-                  <span style={{ color: src.color }}>{SOURCE_SHORT[si]}</span>
-                </MonoLabel>
+                <span className="flex items-center gap-2">
+                  <GameIcon icon={SOURCE_ICONS[src.key]} color={src.color} />
+                  <MonoLabel>
+                    <span style={{ color: src.color }}>{SOURCE_SHORT[si]}</span>
+                  </MonoLabel>
+                </span>
                 {/* Zare's own option carries Zare's mark; the label already
                     names it, so the logo stays out of the a11y tree. */}
                 {src.key === 'emb' ? (
@@ -436,9 +452,10 @@ function RoleStep({
                 </MonoLabel>
                 <span className="text-caption text-on-dark-muted">{src.per}</span>
               </span>
-              <MonoLabel size="caption" className="mt-2">
-                <span style={{ color: deployColor(t.deploy) }}>Working in {t.deploy} days</span>
-              </MonoLabel>
+              <span className="mt-2 flex items-center gap-1.5" style={{ color: deployColor(t.deploy) }}>
+                <GameIcon icon={IconClock} size={16} />
+                <MonoLabel size="caption">Working in {t.deploy} days</MonoLabel>
+              </span>
 
               <span className="mt-4 block border-t border-[var(--rule-color)] pt-3 font-display text-body-sm font-semibold text-on-dark-strong md:mt-5 md:pt-4">
                 {t.name}
@@ -494,8 +511,12 @@ function EventStep({
   return (
     <>
       <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
-        <MonoLabel className="text-[var(--accent-text)]">{BUILDER_COPY.eventLabel}</MonoLabel>
-        <Heading level={1} size="display-3" className="mt-3 text-on-dark-strong">
+        <span className="flex items-center gap-2 text-[var(--accent-text)]">
+          <GameIcon icon={IconBolt} />
+          <MonoLabel>{BUILDER_COPY.eventLabel}</MonoLabel>
+        </span>
+        <Heading level={1} size="display-3" className="mt-3 flex items-center gap-4 text-on-dark-strong">
+          <GameIcon icon={EVENT_ICONS[ei]} size={36} className="text-accent" />
           {ev.title}
         </Heading>
       </div>

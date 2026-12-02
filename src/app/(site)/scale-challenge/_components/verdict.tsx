@@ -1,5 +1,7 @@
 'use client';
 
+import { IconCalendarEvent, IconClock, IconMail, IconPigMoney, IconRefresh, IconUsers, IconWallet } from '@tabler/icons-react';
+
 import { highlightSurface, panelSurface } from '@/components/content/surface';
 import { Eyebrow } from '@/components/typography/eyebrow';
 import { Heading } from '@/components/typography/heading';
@@ -10,6 +12,7 @@ import { archetype, fmtUsd, insight, rank, type Calc } from '@/lib/scale-challen
 import { fullyEmbeddedCost, resultCta } from '@/lib/scale-challenge/result-cta';
 import { cn } from '@/lib/utils';
 import { useCountTo } from './hooks';
+import { GameIcon, SOURCE_ICONS } from './icons';
 import { BAD, BTN_PRIMARY, BTN_SECONDARY, OK, TEXT_LINK } from './shared';
 
 /** 2π · 30, the score ring's circumference. */
@@ -92,22 +95,29 @@ export function Verdict({
       <p className="mt-3 max-w-[40em] text-body text-on-dark-muted">{archDesc}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         {mix.map((m) => (
-          <MonoLabel key={m.src.key} size="caption">
-            <span style={{ color: m.src.color }}>{m.label}</span>
-          </MonoLabel>
+          <span key={m.src.key} className="flex items-center gap-1.5" style={{ color: m.src.color }}>
+            <GameIcon icon={SOURCE_ICONS[m.src.key]} size={16} />
+            <MonoLabel size="caption">{m.label}</MonoLabel>
+          </span>
         ))}
       </div>
 
       {/* ── headline numbers ─────────────────────────────────────────── */}
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className={cn(highlightSurface, 'p-5')}>
-          <MonoLabel muted size="caption" className="block">{saving.label}</MonoLabel>
+          <span className="flex items-center gap-2 text-on-dark-muted">
+            <GameIcon icon={IconPigMoney} />
+            <MonoLabel muted size="caption">{saving.label}</MonoLabel>
+          </span>
           <MonoLabel as="p" size="caption" className="mt-2 text-[26px] leading-none">
             <span style={{ color: saving.color }}>{fmtUsd(savingShown)}</span>
           </MonoLabel>
         </div>
         <div className={cn(panelSurface, 'p-5')}>
-          <MonoLabel muted size="caption" className="block">Your team cost</MonoLabel>
+          <span className="flex items-center gap-2 text-on-dark-muted">
+            <GameIcon icon={IconWallet} />
+            <MonoLabel muted size="caption">Your team cost</MonoLabel>
+          </span>
           <MonoLabel as="p" size="caption" className="mt-2 text-[26px] leading-none text-on-dark-strong">
             <span style={over ? { color: BAD } : undefined}>{fmtUsd(spentShown)}</span>
           </MonoLabel>
@@ -118,7 +128,10 @@ export function Verdict({
           </span>
         </div>
         <div className={cn(panelSurface, 'p-5')}>
-          <MonoLabel muted size="caption" className="block">Full team working in</MonoLabel>
+          <span className="flex items-center gap-2 text-on-dark-muted">
+            <GameIcon icon={IconClock} />
+            <MonoLabel muted size="caption">Full team working in</MonoLabel>
+          </span>
           <MonoLabel as="p" size="caption" className="mt-2 text-[26px] leading-none text-on-dark-strong">
             {c.maxDeploy} days
           </MonoLabel>
@@ -155,18 +168,22 @@ export function Verdict({
       <div className={cn(panelSurface, 'mt-4 flex flex-col items-center px-6 pb-4 pt-6 text-center md:px-8 md:pt-8')}>
         <h2 className="max-w-[34em] font-display text-heading text-on-dark-strong">{resultCta(c).text}</h2>
         <div className="mt-5 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-          <a href={calendlyHref} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>
+          <a href={calendlyHref} target="_blank" rel="noopener noreferrer" className={cn(BTN_PRIMARY, 'gap-2')}>
+            <GameIcon icon={IconCalendarEvent} />
             Book a call
           </a>
-          <button type="button" onClick={onBlueprint} className={BTN_SECONDARY}>
+          <button type="button" onClick={onBlueprint} className={cn(BTN_SECONDARY, 'gap-2')}>
+            <GameIcon icon={IconMail} />
             Get my blueprint by email
           </button>
         </div>
         <div className="mt-2 flex flex-wrap justify-center gap-x-6">
-          <button type="button" onClick={onChangeTeam} className={TEXT_LINK}>
+          <button type="button" onClick={onChangeTeam} className={cn(TEXT_LINK, 'gap-1.5')}>
+            <GameIcon icon={IconUsers} size={16} />
             {BUILDER_COPY.changeTeam}
           </button>
-          <button type="button" onClick={onPlayAgain} className={TEXT_LINK}>
+          <button type="button" onClick={onPlayAgain} className={cn(TEXT_LINK, 'gap-1.5')}>
+            <GameIcon icon={IconRefresh} size={16} />
             {BUILDER_COPY.playAgain}
           </button>
         </div>
@@ -223,14 +240,17 @@ export function Verdict({
       {/* ── the framework, stated plainly ────────────────────────────── */}
       <div className="mt-4 grid gap-4 border border-[var(--rule-color)] p-6 text-caption text-on-dark-muted md:grid-cols-3">
         <p>
+          <GameIcon icon={SOURCE_ICONS.local} color={SOURCES[0].color} className="mb-2 block" />
           <span className="font-semibold" style={{ color: SOURCES[0].color }}>HIRE</span>{' '}
           when the role belongs permanently inside the organization.
         </p>
         <p>
+          <GameIcon icon={SOURCE_ICONS.out} color={SOURCES[1].color} className="mb-2 block" />
           <span className="font-semibold" style={{ color: SOURCES[1].color }}>OUTSOURCE</span>{' '}
           when someone else should own a defined outcome.
         </p>
         <p>
+          <GameIcon icon={SOURCE_ICONS.emb} color={SOURCES[2].color} className="mb-2 block" />
           <span className="font-semibold" style={{ color: SOURCES[2].color }}>EMBED</span>{' '}
           when you need more people working inside your existing operation.
         </p>
