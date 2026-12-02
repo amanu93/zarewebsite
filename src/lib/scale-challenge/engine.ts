@@ -127,10 +127,18 @@ export function insight(c: Calc): string {
   const n = c.filled.length || 1;
   if (c.synergy) return 'You embedded specialists around your existing leadership — team integration rose 15% and delivery velocity 12%. This is where embedded talent compounds: internal management plus external execution capacity.';
   if (c.nLocal / n >= 0.6) return 'You relied heavily on local hiring, creating a strong permanent team but significantly increasing your burn and your time to full capacity (' + c.maxDeploy + ' days).';
-  if (c.nOut / n >= 0.6) return 'You outsourced most of the mission — fast to start and light to manage, but agency margins raised the cost and the team stayed outside your organization.';
+  if (c.nOut / n >= 0.6) return 'You outsourced most of the mission — fast to start and light to manage, but you paid an agency margin on every role and the team stayed outside your organization.';
   if (c.nOut > 0 && c.nEmb > 0) return 'You outsourced defined deliverables but embedded ongoing operational roles — external vendors own outcomes while embedded talent builds your internal capacity.';
   if (c.nEmb / n >= 0.6) return 'You used embedded talent to expand execution capacity while keeping spend at ' + Math.round((c.spent / c.localAll) * 100) + '% of a fully local model.';
   return 'You balanced hiring models across the mission — no single model wins everywhere; the mix is the strategy.';
+}
+
+/**
+ * A single listed price, to the dollar. `fmtUsd` rounds to $100, which is
+ * right for mission totals but would show a $2,880 monthly rate as $2,900.
+ */
+export function fmtPrice(n: number): string {
+  return '$' + Math.max(0, Math.round(n)).toLocaleString('en-US');
 }
 
 export function fmtUsd(n: number): string {

@@ -13,7 +13,7 @@ import {
   TALENT,
   type SourceIndex,
 } from '@/content/scale-challenge';
-import { calc, fmtUsd } from '@/lib/scale-challenge/engine';
+import { calc, fmtPrice, fmtUsd } from '@/lib/scale-challenge/engine';
 import { cn } from '@/lib/utils';
 import { useReducedMotion, type GameAction, type GameState } from './game';
 
@@ -300,7 +300,7 @@ export function Board({
                           {t.name}
                         </span>
                         <MonoLabel size="caption" className="block text-[10.5px]">
-                          <span style={{ color: src.color }}>{fmtUsd(t.monthly)}/mo</span>
+                          <span style={{ color: src.color }}>{fmtPrice(t.monthly)}/mo</span>
                         </MonoLabel>
                       </span>
                     </span>
@@ -393,7 +393,7 @@ export function Board({
                       </span>
                       <MonoLabel size="caption" className="block text-[10.5px]">
                         <span style={{ color: outSource.color }}>
-                          {fmtUsd(x.monthly)}/mo · {ROLES[x.role]}
+                          {fmtPrice(x.monthly)}/mo · {ROLES[x.role]}
                         </span>
                       </MonoLabel>
                     </span>
@@ -467,7 +467,7 @@ export function Board({
 
                     <span className="mt-4 flex items-baseline gap-2">
                       <MonoLabel size="caption" className="text-[24px] text-on-dark-strong">
-                        {fmtUsd(t.monthly)}
+                        {fmtPrice(t.monthly)}
                       </MonoLabel>
                       <span className="text-caption text-on-dark-muted">{src.per}</span>
                     </span>
