@@ -21,8 +21,8 @@ const L: SourceIndex = 0;
 const O: SourceIndex = 1;
 const E: SourceIndex = 2;
 
-/** The build mission (index 0) swaps every ask for the product-building one. */
-const SAAS_ASK = 'Building it for real? Zare builds it with you, or staffs the team that does.';
+/** The SaaS mission (index 0) swaps every ask for the product-building one. */
+const SAAS_ASK = 'Shipping an MVP for real? Zare builds it with you, or staffs the team that does.';
 
 describe('resultCta: one line per outcome', () => {
   it('1. mostly embedded, within budget: quotes the saving', () => {
