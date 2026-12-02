@@ -257,7 +257,7 @@ function MissionStep({
         <legend>
           <MonoLabel muted>{BUILDER_COPY.missionLabel}</MonoLabel>
         </legend>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
           {MISSIONS.map((mission, i) => {
             const on = i === mi;
             return (
