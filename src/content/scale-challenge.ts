@@ -330,9 +330,9 @@ export const RESULT_CTA_MISSION_ASK: Record<string, string> = {
 
 export const RESULT_CTA_FALLBACK = 'Want to see the mix that fits your real team?';
 
-/* ------------------------------------------------------------ the builder
-   Copy for the one-screen team builder (2026-12): short names for the three
-   options as they appear on the role switches, and the builder's own labels.
+/* ------------------------------------------------------------ the steps
+   Copy for the step-by-step flow (2026-12): short names for the three
+   options as they appear on the role cards, and the flow's own labels.
    ------------------------------------------------------------------------ */
 
 /** Indexes match SOURCES. Short enough for a switch on a phone. */
@@ -340,14 +340,11 @@ export const SOURCE_SHORT: [string, string, string] = ['In-house hire', 'Agency'
 
 export const BUILDER_COPY = {
   missionLabel: 'Pick a mission',
-  teamHeading: 'Build the team',
-  teamHint: 'Choose one option per role. Every number on the page updates as you go.',
-  eventsHeading: 'Pressure-test it',
-  eventsHint: 'Two things that happen to real teams. Switch one on and see how your mix holds up.',
-  eventsLocked: 'Set at least one role first.',
-  eventOff: 'Not happening',
-  summaryHeading: 'Your team',
-  resultPending: 'Set all five roles to get your score and result.',
-  resultReady: 'See your result',
-  reset: 'Start over',
+  start: 'Start the mission',
+  roleHint: 'Pick one of the three. You can come back and change it.',
+  eventLabel: 'Something just happened',
+  eventHint: 'Pick your response.',
+  back: 'Back',
+  changeTeam: 'Change my team',
+  playAgain: 'Play again',
 } as const;

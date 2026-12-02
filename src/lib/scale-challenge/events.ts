@@ -1,15 +1,15 @@
 /**
- * The Scale Challenge: the two events as switches.
+ * The Scale Challenge: applying the player's event responses.
  *
- * In the one-screen builder an event is no longer a pop-up that fires once
- * mid-game. It is a switch the player sets, and its effect is worked out from
- * the team as it stands, so changing a role re-prices the event too. The
+ * The player answers each event at its step in the flow, but can go back and
+ * change the team afterwards, so an event's effect is worked out from the
+ * team as it stands rather than frozen at the moment it was answered. The
  * effects themselves are the game's own (EVENTS in content/scale-challenge).
  */
 import { EVENTS, type RoleKey, type SourceIndex } from '@/content/scale-challenge';
 import { calc, EMPTY_MODS, type Mods } from './engine';
 
-/** Per event: the index of the chosen response, or null when it is switched off. */
+/** Per event: the index of the chosen response, or null while it is unanswered. */
 export type EventChoices = (number | null)[];
 
 export const NO_EVENTS: EventChoices = EVENTS.map(() => null);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { ZareLogo } from '@/components/layout/logo';
 import { Container } from '@/components/layout/container';
@@ -13,59 +13,94 @@ import {
   START_BODY, START_PILL, START_TITLE, START_TRADEOFFS,
   type RoleKey, type SourceIndex,
 } from '@/content/scale-challenge';
-import { archetype, calc, fmtPrice, fmtUsd, score } from '@/lib/scale-challenge/engine';
+import { archetype, calc, fmtPrice, fmtUsd, score, type Calc } from '@/lib/scale-challenge/engine';
 import { applyEvents, NO_EVENTS, type EventChoices } from '@/lib/scale-challenge/events';
 import { cn } from '@/lib/utils';
 import { BlueprintModal } from './blueprint-modal';
-import { useCalendlyHref, useReducedMotion } from './hooks';
-import { deployColor } from './shared';
-import { StickyBar, Summary } from './summary';
+import { useCalendlyHref, useCountTo, useReducedMotion } from './hooks';
+import { BAD, BTN_PRIMARY, TEXT_LINK, deployColor } from './shared';
 import { Verdict } from './verdict';
 
-interface BuilderState {
+type Step =
+  | { kind: 'mission' }
+  | { kind: 'role'; ri: number }
+  | { kind: 'event'; ei: number }
+  | { kind: 'result' };
+
+/**
+ * The order of screens: the mission, then one role per screen, with each
+ * event arriving once the number of roles in its `at` has been set, then the
+ * result. Every mission has five roles, so the flow has the same shape for
+ * all three.
+ */
+const FLOW: Step[] = (() => {
+  const steps: Step[] = [{ kind: 'mission' }];
+  const roles = MISSIONS[0].roles.length;
+  for (let ri = 0; ri < roles; ri++) {
+    steps.push({ kind: 'role', ri });
+    EVENTS.forEach((ev, ei) => {
+      if (ev.at === ri + 1) steps.push({ kind: 'event', ei });
+    });
+  }
+  steps.push({ kind: 'result' });
+  return steps;
+})();
+
+/** Screens that count towards "Step n of N": everything between the mission and the result. */
+const PLAY_STEPS = FLOW.length - 2;
+
+interface GameState {
+  step: number;
   mi: number;
   team: Partial<Record<RoleKey, SourceIndex>>;
   events: EventChoices;
 }
 
-type BuilderAction =
+type GameAction =
   | { type: 'mission'; mi: number }
+  | { type: 'start' }
   | { type: 'pick'; role: RoleKey; si: SourceIndex }
-  | { type: 'event'; ei: number; choice: number | null }
-  | { type: 'reset' };
+  | { type: 'event'; ei: number; choice: number }
+  | { type: 'back' }
+  | { type: 'changeTeam' }
+  | { type: 'playAgain' };
 
-const INITIAL: BuilderState = { mi: 0, team: {}, events: NO_EVENTS };
+const INITIAL: GameState = { step: 0, mi: 0, team: {}, events: NO_EVENTS };
 
-function reducer(st: BuilderState, a: BuilderAction): BuilderState {
+function reducer(st: GameState, a: GameAction): GameState {
   switch (a.type) {
     case 'mission':
       // Roles differ per mission, so a new mission starts a new team.
       return a.mi === st.mi ? st : { ...INITIAL, mi: a.mi };
+    case 'start':
+      return { ...st, step: 1 };
     case 'pick':
-      return { ...st, team: { ...st.team, [a.role]: a.si } };
+      return { ...st, team: { ...st.team, [a.role]: a.si }, step: st.step + 1 };
     case 'event':
-      return { ...st, events: st.events.map((c, i) => (i === a.ei ? a.choice : c)) };
-    case 'reset':
+      return { ...st, events: st.events.map((c, i) => (i === a.ei ? a.choice : c)), step: st.step + 1 };
+    case 'back':
+      return { ...st, step: Math.max(0, st.step - 1) };
+    case 'changeTeam':
+      return { ...st, step: 1 };
+    case 'playAgain':
       return { ...INITIAL, mi: st.mi };
   }
 }
 
 const SOURCE_INDICES: SourceIndex[] = [0, 1, 2];
 
-/** A selectable tile: a real radio or tab underneath, so the keyboard works. */
+/** A selectable card. */
 const TILE =
-  'relative flex cursor-pointer flex-col border p-4 text-left transition-colors duration-200 ' +
-  'motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ' +
-  'has-[:focus-visible]:outline-accent';
+  'relative flex flex-col border p-5 text-left transition-colors duration-200 motion-reduce:transition-none';
+const TILE_IDLE = 'border-[var(--rule-color)] hover:border-accent active:bg-accent/[0.07]';
+const TILE_ON = 'border-accent bg-accent/[0.07]';
 
 /**
- * The Scale Challenge as one screen: pick a mission, set each of its five
- * roles one of three ways, and watch cost, time, capacity and score move as
- * you do. Two event switches pressure-test the mix. The result and the next
- * step sit underneath and rewrite themselves as the team changes.
- *
- * Every figure comes from the engine's `calc()`; this file only holds the
- * choices.
+ * The Scale Challenge, one decision per screen: pick a mission, fill its five
+ * roles one at a time (each one of three ways), answer two events along the
+ * way, and get a result. A strip under the progress bar keeps the running
+ * cost and timing in view. Every figure comes from the engine's `calc()`;
+ * this file only holds the choices and which screen is showing.
  */
 export function ScaleChallengeGame() {
   const [state, dispatch] = useReducer(reducer, INITIAL);
@@ -75,11 +110,22 @@ export function ScaleChallengeGame() {
   const m = MISSIONS[state.mi];
   const { mods, notes } = applyEvents(state.mi, state.team, state.events);
   const c = calc({ mi: state.mi, team: state.team, mods });
-  const complete = c.filled.length === m.roles.length;
-  const sc = complete ? score(c, mods) : null;
+  const step = FLOW[state.step];
 
-  // The blueprint dialog is view state. Two buttons can open it, so the one
-  // that was pressed is remembered and gets focus back.
+  // Each screen replaces the last, so move focus (and with it the scroll
+  // position and the screen reader) to the new screen's heading. Not on first
+  // paint: the page should load at the top like any other.
+  const headingRef = useRef<HTMLDivElement>(null);
+  const firstPaint = useRef(true);
+  useEffect(() => {
+    if (firstPaint.current) {
+      firstPaint.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [state.step]);
+
+  // The blueprint dialog is view state; the button that opened it gets focus back.
   const [leadOpen, setLeadOpen] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
   const openBlueprint = (ev: React.MouseEvent<HTMLElement>) => {
@@ -88,7 +134,9 @@ export function ScaleChallengeGame() {
   };
   const closeBlueprint = useCallback(() => setLeadOpen(false), []);
 
-  const summary = complete
+  const isResult = step.kind === 'result';
+  const sc = isResult ? score(c, mods) : 0;
+  const summary = isResult
     ? [
         `Mission: ${m.name} · Score ${sc}/1000 · ${archetype(c)[0]}`,
         `Mix: ${c.nLocal} local / ${c.nOut} outsourced / ${c.nEmb} embedded`,
@@ -101,174 +149,59 @@ export function ScaleChallengeGame() {
 
   return (
     <>
-      <div inert={leadOpen}>
-        {/* ── intro, mission, builder ─────────────────────────────────── */}
-        <section data-tone="ink" className="bg-surface-ink pb-section-mobile pt-12 text-on-dark md:pb-section-compact md:pt-16">
-          <Container>
-            <Eyebrow>{START_PILL}</Eyebrow>
-            <Heading level={1} size="display-2" className="mt-5 text-on-dark-strong">
-              {START_TITLE.join(' ')}
-            </Heading>
-            <p className="mt-4 max-w-[46em] text-body text-on-dark-muted">{START_BODY}</p>
+      <section
+        data-tone="ink"
+        inert={leadOpen}
+        className="min-h-[calc(100svh-var(--spacing-header-h))] bg-surface-ink pb-section-mobile pt-10 text-on-dark md:min-h-[calc(100svh-var(--spacing-header-h-md))] md:pb-section-compact md:pt-14"
+      >
+        <Container className={isResult ? undefined : 'max-w-[1040px]'}>
+          {step.kind === 'mission' ? (
+            <MissionStep
+              mi={state.mi}
+              headingRef={headingRef}
+              onMission={(mi) => dispatch({ type: 'mission', mi })}
+              onStart={() => dispatch({ type: 'start' })}
+            />
+          ) : null}
 
-            {/* The three ways to fill a role, once, so the switches below
-                need no explaining. */}
-            <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-[var(--rule-color)] py-5 sm:grid-cols-3">
-              {SOURCES.map((s, i) => (
-                <div key={s.key}>
-                  <dt className="flex items-center gap-2">
-                    <span aria-hidden="true" className="h-2 w-2 shrink-0" style={{ background: s.color }} />
-                    <MonoLabel size="caption">
-                      <span style={{ color: s.color }}>{SOURCE_SHORT[i]}</span>
-                    </MonoLabel>
-                  </dt>
-                  <dd className="mt-1 text-caption text-on-dark-muted">{START_TRADEOFFS[i]}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {/* ── mission ─────────────────────────────────────────────── */}
-            <fieldset className="mt-10">
-              <legend>
-                <MonoLabel muted>{BUILDER_COPY.missionLabel}</MonoLabel>
-              </legend>
-              <div className="mt-3 grid gap-3 md:grid-cols-3">
-                {MISSIONS.map((mission, i) => {
-                  const on = i === state.mi;
-                  return (
-                    <label
-                      key={mission.name}
-                      className={cn(
-                        TILE,
-                        on ? 'border-accent bg-accent/[0.07]' : 'border-[var(--rule-color)] hover:border-accent',
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="sc-mission"
-                        className="sr-only"
-                        checked={on}
-                        onChange={() => dispatch({ type: 'mission', mi: i })}
-                      />
-                      <MonoLabel muted size="caption">
-                        Level {mission.glyph} · difficulty {mission.stars}/5
-                      </MonoLabel>
-                      <span className="mt-1 font-display text-heading text-on-dark-strong">{mission.name}</span>
-                      <span className="mt-1 text-caption text-on-dark-muted">{mission.desc}</span>
-                    </label>
-                  );
-                })}
-              </div>
-              <MonoLabel as="p" size="caption" className="mt-3 text-on-dark-muted">
-                Budget <span className="text-on-dark-strong">{fmtUsd(m.budget)}</span> · Deadline{' '}
-                <span className="text-on-dark-strong">{m.days} days</span> · Goal{' '}
-                <span className="text-on-dark-strong">{m.goal}</span>
-              </MonoLabel>
-            </fieldset>
-
-            {/* ── builder: rows and events on the left, read-out on the right ── */}
-            <div className="mt-12 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-              <div>
-                <Heading level={2} size="heading" className="text-on-dark-strong">
-                  {BUILDER_COPY.teamHeading}
-                </Heading>
-                <p className="mt-2 text-body-sm text-on-dark-muted">{BUILDER_COPY.teamHint}</p>
-
-                <div className="mt-6 flex flex-col gap-6">
-                  {m.roles.map((k) => (
-                    <RoleRow
-                      key={`${state.mi}-${k}`}
-                      role={k}
-                      chosen={state.team[k]}
-                      onPick={(si) => dispatch({ type: 'pick', role: k, si })}
-                    />
-                  ))}
-                </div>
-
-                {/* ── events ──────────────────────────────────────────── */}
-                <div className="mt-12">
-                  <Heading level={2} size="heading" className="text-on-dark-strong">
-                    {BUILDER_COPY.eventsHeading}
-                  </Heading>
-                  <p className="mt-2 text-body-sm text-on-dark-muted">
-                    {c.filled.length ? BUILDER_COPY.eventsHint : BUILDER_COPY.eventsLocked}
-                  </p>
-                  <div className="mt-6 flex flex-col gap-6">
-                    {EVENTS.map((ev, ei) => (
-                      <fieldset key={ev.title} disabled={!c.filled.length} className="disabled:opacity-50">
-                        <legend className="font-display text-body-sm font-semibold text-on-dark-strong">
-                          {ev.title}
-                        </legend>
-                        <p className="mt-1 text-caption text-on-dark-muted">{ev.desc}</p>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                          {[null, 0, 1].map((choice) => {
-                            const on = state.events[ei] === choice;
-                            const ch = choice == null ? null : ev.choices[choice];
-                            return (
-                              <label
-                                key={String(choice)}
-                                className={cn(
-                                  TILE,
-                                  'min-h-11 justify-center px-4 py-3',
-                                  on ? 'border-accent bg-accent/[0.07]' : 'border-[var(--rule-color)] hover:border-accent',
-                                )}
-                              >
-                                <input
-                                  type="radio"
-                                  name={`sc-event-${ei}`}
-                                  className="sr-only"
-                                  checked={on}
-                                  onChange={() => dispatch({ type: 'event', ei, choice })}
-                                />
-                                <span className="text-caption font-semibold text-on-dark-strong">
-                                  {ch ? ch.label : BUILDER_COPY.eventOff}
-                                </span>
-                                {ch ? <span className="mt-0.5 text-caption text-on-dark-muted">{ch.sub}</span> : null}
-                              </label>
-                            );
-                          })}
-                        </div>
-                        <MonoLabel as="p" size="caption" className="mt-2 min-h-5 text-[var(--accent-text)]">
-                          <span aria-live="polite">{notes[ei] ?? ''}</span>
-                        </MonoLabel>
-                      </fieldset>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:sticky lg:top-[calc(var(--spacing-header-h-md)+16px)]">
-                <Summary
-                  c={c}
-                  sc={sc}
-                  reduced={reduced}
-                  calendlyHref={calendlyHref}
-                  onBlueprint={openBlueprint}
-                  onReset={() => dispatch({ type: 'reset' })}
+          {step.kind === 'role' || step.kind === 'event' ? (
+            <>
+              <Progress step={state.step} c={c} reduced={reduced} onBack={() => dispatch({ type: 'back' })} />
+              {step.kind === 'role' ? (
+                <RoleStep
+                  role={m.roles[step.ri]}
+                  index={step.ri}
+                  total={m.roles.length}
+                  chosen={state.team[m.roles[step.ri]]}
+                  headingRef={headingRef}
+                  onPick={(si) => dispatch({ type: 'pick', role: m.roles[step.ri], si })}
                 />
-              </div>
+              ) : (
+                <EventStep
+                  ei={step.ei}
+                  chosen={state.events[step.ei]}
+                  headingRef={headingRef}
+                  onChoose={(choice) => dispatch({ type: 'event', ei: step.ei, choice })}
+                />
+              )}
+            </>
+          ) : null}
 
-            </div>
-
-            {/* Last child of the container, not of the grid: a grid item can
-                only stick inside its own cell. */}
-            <StickyBar c={c} reduced={reduced} />
-          </Container>
-        </section>
-
-        {/* ── result ──────────────────────────────────────────────────── */}
-        {complete && sc != null ? (
-          <section
-            id="sc-result"
-            data-tone="deep"
-            className="bg-surface-deep py-section-mobile text-on-dark md:py-section-compact"
-          >
-            <Container>
-              <Verdict c={c} sc={sc} calendlyHref={calendlyHref} onBlueprint={openBlueprint} />
-            </Container>
-          </section>
-        ) : null}
-      </div>
+          {isResult ? (
+            <Verdict
+              c={c}
+              sc={sc}
+              notes={notes}
+              reduced={reduced}
+              headingRef={headingRef}
+              calendlyHref={calendlyHref}
+              onBlueprint={openBlueprint}
+              onChangeTeam={() => dispatch({ type: 'changeTeam' })}
+              onPlayAgain={() => dispatch({ type: 'playAgain' })}
+            />
+          ) : null}
+        </Container>
+      </section>
 
       <BlueprintModal
         open={leadOpen}
@@ -281,77 +214,308 @@ export function ScaleChallengeGame() {
   );
 }
 
-/** One role, three ways. A radio group, so arrow keys move between options. */
-function RoleRow({
+/** Screen 1: what the game is, the three ways to fill a role, and the mission. */
+function MissionStep({
+  mi,
+  headingRef,
+  onMission,
+  onStart,
+}: {
+  mi: number;
+  headingRef: React.Ref<HTMLDivElement>;
+  onMission: (mi: number) => void;
+  onStart: () => void;
+}) {
+  const m = MISSIONS[mi];
+  return (
+    <>
+      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+        <Eyebrow>{START_PILL}</Eyebrow>
+        <Heading level={1} size="display-2" className="mt-5 text-on-dark-strong">
+          {START_TITLE.join(' ')}
+        </Heading>
+      </div>
+      <p className="mt-4 max-w-[46em] text-body text-on-dark-muted">{START_BODY}</p>
+
+      <dl className="mt-8 grid gap-x-8 gap-y-4 border-y border-[var(--rule-color)] py-5 sm:grid-cols-3">
+        {SOURCES.map((s, i) => (
+          <div key={s.key}>
+            <dt className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0" style={{ background: s.color }} />
+              <MonoLabel size="caption">
+                <span style={{ color: s.color }}>{SOURCE_SHORT[i]}</span>
+              </MonoLabel>
+            </dt>
+            <dd className="mt-1 text-caption text-on-dark-muted">{START_TRADEOFFS[i]}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <fieldset className="mt-10">
+        <legend>
+          <MonoLabel muted>{BUILDER_COPY.missionLabel}</MonoLabel>
+        </legend>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {MISSIONS.map((mission, i) => {
+            const on = i === mi;
+            return (
+              <label
+                key={mission.name}
+                className={cn(
+                  TILE,
+                  'cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
+                  on ? TILE_ON : TILE_IDLE,
+                )}
+              >
+                <input
+                  type="radio"
+                  name="sc-mission"
+                  className="sr-only"
+                  checked={on}
+                  onChange={() => onMission(i)}
+                />
+                <MonoLabel muted size="caption">
+                  Level {mission.glyph} · difficulty {mission.stars}/5
+                </MonoLabel>
+                <span className="mt-1 font-display text-heading text-on-dark-strong">{mission.name}</span>
+                <span className="mt-1 text-caption text-on-dark-muted">{mission.desc}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <MonoLabel as="p" size="caption" className="text-on-dark-muted">
+          Budget <span className="text-on-dark-strong">{fmtUsd(m.budget)}</span> · Deadline{' '}
+          <span className="text-on-dark-strong">{m.days} days</span> · {m.roles.length} roles
+        </MonoLabel>
+        <button type="button" onClick={onStart} className={BTN_PRIMARY}>
+          {BUILDER_COPY.start}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** Where you are, a way back, and the running totals. */
+function Progress({
+  step,
+  c,
+  reduced,
+  onBack,
+}: {
+  step: number;
+  c: Calc;
+  reduced: boolean;
+  onBack: () => void;
+}) {
+  const over = c.spent > c.m.budget;
+  const spentShown = useCountTo(c.spent, reduced);
+  return (
+    <div className="mb-10">
+      <div className="flex items-center justify-between gap-4">
+        <button type="button" onClick={onBack} className={TEXT_LINK}>
+          ← {BUILDER_COPY.back}
+        </button>
+        <MonoLabel muted size="caption">
+          {c.m.name} · step {step} of {PLAY_STEPS}
+        </MonoLabel>
+      </div>
+      <div
+        className="mt-1 h-1 overflow-hidden bg-[var(--rule-color)]"
+        role="progressbar"
+        aria-label="Progress"
+        aria-valuemin={0}
+        aria-valuemax={PLAY_STEPS}
+        aria-valuenow={step - 1}
+      >
+        <div
+          className="h-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width: `${((step - 1) / PLAY_STEPS) * 100}%` }}
+        />
+      </div>
+      <dl className="mt-4 grid grid-cols-3 gap-4">
+        <div>
+          <dt>
+            <MonoLabel muted size="caption">Spent</MonoLabel>
+          </dt>
+          <dd className="mt-0.5">
+            <MonoLabel size="caption" className="text-[17px] text-on-dark-strong">
+              <span style={over ? { color: BAD } : undefined}>{fmtUsd(spentShown)}</span>
+            </MonoLabel>
+            <span className="block text-caption text-on-dark-muted">of {fmtUsd(c.m.budget)}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <MonoLabel muted size="caption">Team working in</MonoLabel>
+          </dt>
+          <dd className="mt-0.5">
+            <MonoLabel size="caption" className="text-[17px] text-on-dark-strong">
+              {c.filled.length ? `${c.maxDeploy} days` : '—'}
+            </MonoLabel>
+            <span className="block text-caption text-on-dark-muted">deadline {c.effDays} days</span>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <MonoLabel muted size="caption">Roles set</MonoLabel>
+          </dt>
+          <dd className="mt-0.5">
+            <MonoLabel size="caption" className="text-[17px] text-on-dark-strong">
+              {c.filled.length} / {c.m.roles.length}
+            </MonoLabel>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+/** One role, three ways. Picking a card moves on. */
+function RoleStep({
   role,
+  index,
+  total,
   chosen,
+  headingRef,
   onPick,
 }: {
   role: RoleKey;
+  index: number;
+  total: number;
   chosen: SourceIndex | undefined;
+  headingRef: React.Ref<HTMLDivElement>;
   onPick: (si: SourceIndex) => void;
 }) {
   return (
-    <fieldset>
-      <legend className="flex items-center gap-3">
-        <span className="font-display text-body-sm font-semibold text-on-dark-strong">{ROLES[role]}</span>
-        {LEAD_ROLES.includes(role) ? (
-          <MonoLabel size="caption" className="border border-[var(--rule-color)] px-1.5 py-0.5 text-[10px] text-[var(--accent-text)]">
-            LEAD
-          </MonoLabel>
-        ) : null}
-      </legend>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+    <>
+      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+        <MonoLabel muted>
+          Role {index + 1} of {total}
+          {LEAD_ROLES.includes(role) ? ' · team lead' : ''}
+        </MonoLabel>
+        <Heading level={1} size="display-3" className="mt-3 text-on-dark-strong">
+          Who is your {ROLES[role]}?
+        </Heading>
+      </div>
+      <p className="mt-3 text-body-sm text-on-dark-muted">{BUILDER_COPY.roleHint}</p>
+
+      <div className="mt-8 grid gap-3 md:grid-cols-3">
         {SOURCE_INDICES.map((si) => {
           const t = TALENT[role][si];
           const src = SOURCES[si];
           const on = chosen === si;
           return (
-            <label
+            <button
               key={src.key}
-              className={cn(TILE, !on && panelSurface, !on && 'hover:border-accent')}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(si)}
+              className={cn(TILE, !on && panelSurface, !on && 'hover:border-accent active:bg-accent/[0.07]')}
               style={on ? { borderColor: src.color, background: src.bg } : undefined}
             >
-              <input
-                type="radio"
-                name={`sc-role-${role}`}
-                className="sr-only"
-                checked={on}
-                onChange={() => onPick(si)}
-              />
-              <span className="flex items-center justify-between gap-2">
-                <MonoLabel size="caption">
+              <span className="flex min-h-6 items-center justify-between gap-2">
+                <MonoLabel>
                   <span style={{ color: src.color }}>{SOURCE_SHORT[si]}</span>
                 </MonoLabel>
                 {/* Zare's own option carries Zare's mark; the label already
                     names it, so the logo stays out of the a11y tree. */}
                 {src.key === 'emb' ? (
                   <span aria-hidden="true" className="shrink-0 text-on-dark-strong">
-                    <ZareLogo className="h-5 w-auto" />
+                    <ZareLogo className="h-6 w-auto" />
                   </span>
                 ) : null}
               </span>
-              {/* Price and start time share a line on phones, where three
-                  options stack per role; the name and stats wait for width. */}
-              <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 sm:flex-col sm:justify-start">
-                <span className="flex items-baseline gap-1.5">
-                  <MonoLabel size="caption" className="text-[20px] text-on-dark-strong">
-                    {fmtPrice(t.monthly)}
-                  </MonoLabel>
-                  <span className="text-caption text-on-dark-muted">/mo</span>
-                </span>
-                <MonoLabel size="caption">
-                  <span style={{ color: deployColor(t.deploy) }}>Working in {t.deploy} days</span>
+              <span className="mt-1 text-caption text-on-dark-muted">{src.tagline}</span>
+
+              <span className="mt-4 flex items-baseline gap-1.5 md:mt-5">
+                <MonoLabel size="caption" className="text-[28px] leading-none text-on-dark-strong">
+                  {fmtPrice(t.monthly)}
                 </MonoLabel>
+                <span className="text-caption text-on-dark-muted">{src.per}</span>
               </span>
-              <span className="mt-2 hidden truncate text-caption text-on-dark-muted sm:block">{t.name}</span>
-              <MonoLabel muted size="caption" className="mt-1 hidden text-[11px] sm:block">
-                Skill {t.skill} · Fit {t.integ} · Flex {t.flex}
+              <MonoLabel size="caption" className="mt-2">
+                <span style={{ color: deployColor(t.deploy) }}>Working in {t.deploy} days</span>
               </MonoLabel>
-            </label>
+
+              <span className="mt-4 block border-t border-[var(--rule-color)] pt-3 font-display text-body-sm font-semibold text-on-dark-strong md:mt-5 md:pt-4">
+                {t.name}
+              </span>
+              <span className="mt-0.5 hidden text-caption text-on-dark-muted md:block">{src.mgmt}</span>
+
+              {/* Phones get the three stats as one line; the bars need width. */}
+              <MonoLabel muted size="caption" className="mt-1 md:hidden">
+                Skill {t.skill} · Team fit {t.integ} · Flexibility {t.flex}
+              </MonoLabel>
+              <span className="mt-4 hidden flex-col gap-2 md:flex">
+                {(
+                  [
+                    ['Skill', t.skill],
+                    ['Team fit', t.integ],
+                    ['Flexibility', t.flex],
+                  ] as const
+                ).map(([label, value]) => (
+                  <span key={label} className="flex items-center gap-3">
+                    <MonoLabel size="caption" muted className="w-[84px] shrink-0">
+                      {label}
+                    </MonoLabel>
+                    <span className="h-1 flex-1 overflow-hidden bg-[var(--rule-color)]">
+                      <span className="block h-full" style={{ width: `${value}%`, background: src.color }} />
+                    </span>
+                    <MonoLabel size="caption" muted className="w-6 shrink-0 text-right">
+                      {value}
+                    </MonoLabel>
+                  </span>
+                ))}
+              </span>
+            </button>
           );
         })}
       </div>
-    </fieldset>
+    </>
+  );
+}
+
+/** An event, as its own screen: two responses, and picking one moves on. */
+function EventStep({
+  ei,
+  chosen,
+  headingRef,
+  onChoose,
+}: {
+  ei: number;
+  chosen: number | null;
+  headingRef: React.Ref<HTMLDivElement>;
+  onChoose: (choice: number) => void;
+}) {
+  const ev = EVENTS[ei];
+  return (
+    <>
+      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+        <MonoLabel className="text-[var(--accent-text)]">{BUILDER_COPY.eventLabel}</MonoLabel>
+        <Heading level={1} size="display-3" className="mt-3 text-on-dark-strong">
+          {ev.title}
+        </Heading>
+      </div>
+      <p className="mt-3 max-w-[40em] text-body text-on-dark-muted">{ev.desc}</p>
+      <p className="mt-6 text-body-sm text-on-dark-muted">{BUILDER_COPY.eventHint}</p>
+
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        {ev.choices.map((ch, i) => (
+          <button
+            key={ch.label}
+            type="button"
+            aria-pressed={chosen === i}
+            onClick={() => onChoose(i)}
+            className={cn(TILE, chosen === i ? TILE_ON : TILE_IDLE)}
+          >
+            <span className="font-display text-heading text-on-dark-strong">{ch.label}</span>
+            <span className="mt-1 text-body-sm text-on-dark-muted">{ch.sub}</span>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

@@ -57,12 +57,13 @@ const COUNT_MS = 350;
 
 /**
  * A number that travels to its new value instead of jumping: the one piece of
- * motion in the builder, and it only runs in response to a click. Reduced
- * motion gets the finished number at once.
+ * motion in the game, and it only runs in response to a click. Pass `from`
+ * to make it count up on first paint. Reduced motion gets the finished number
+ * at once.
  */
-export function useCountTo(target: number, reduced: boolean): number {
-  const [shown, setShown] = useState(target);
-  const current = useRef(target);
+export function useCountTo(target: number, reduced: boolean, from: number = target): number {
+  const [shown, setShown] = useState(from);
+  const current = useRef(from);
 
   useEffect(() => {
     if (reduced) {
