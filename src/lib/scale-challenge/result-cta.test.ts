@@ -29,7 +29,7 @@ describe('resultCta: one line per outcome', () => {
     const c = game(0, [E, E, E, E, E]);
     const cta = resultCta(c);
     expect(cta.key).toBe('embedded:within');
-    expect(cta.text).toBe(`You'd save $146,600 against hiring locally. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`You'd save $159,200 against hiring locally. ${SAAS_ASK}`);
     expect(cta.text).toContain(fmtUsd(c.localAll - c.spent));
     // The same outcome on a mission without its own ask keeps the standard one.
     expect(resultCta(game(1, [E, E, E, E, E])).text).toBe(
@@ -38,7 +38,7 @@ describe('resultCta: one line per outcome', () => {
   });
 
   it('2. mostly embedded, over budget', () => {
-    // Three embedded, the designer and QA hired locally: $109,800 on $100,000.
+    // Three embedded, the designer and QA hired locally: $114,600 on $100,000.
     const c = game(0, [E, E, E, L, L]);
     expect(c.nEmb).toBe(3);
     expect(c.spent).toBeGreaterThan(c.m.budget);
@@ -72,7 +72,7 @@ describe('resultCta: one line per outcome', () => {
     const c = game(0, [L, L, L, L, L]);
     const cta = resultCta(c);
     expect(cta.key).toBe('local:over');
-    expect(cta.text).toBe(`The same team with embedded talent would cost $49,900. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`The same team with embedded talent would cost $54,700. ${SAAS_ASK}`);
   });
 
   it('5. mostly outsourced, within budget', () => {
@@ -91,7 +91,7 @@ describe('resultCta: one line per outcome', () => {
     const cta = resultCta(c);
     expect(cta.key).toBe('outsourced:over');
     expect(cta.text).toBe(
-      `This mix comes to $104,400. Embedded, the same team would cost $49,900. ${SAAS_ASK}`,
+      `This mix comes to $110,100. Embedded, the same team would cost $54,700. ${SAAS_ASK}`,
     );
   });
 
@@ -113,7 +113,7 @@ describe('resultCta: one line per outcome', () => {
     expect(c.spent).toBeGreaterThan(c.m.budget);
     const cta = resultCta(c);
     expect(cta.key).toBe('balanced:over');
-    expect(cta.text).toBe(`Right idea, wrong mix. The same team embedded would cost $49,900. ${SAAS_ASK}`);
+    expect(cta.text).toBe(`Right idea, wrong mix. The same team embedded would cost $54,700. ${SAAS_ASK}`);
   });
 
   it('9. fallback: a savings line with no saving to quote', () => {

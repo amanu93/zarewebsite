@@ -1,6 +1,6 @@
 import {
-  IconBrowser, IconBug, IconBuildingSkyscraper, IconCalendarDue, IconChartBar, IconClipboardList,
-  IconHeadset, IconMessageCircle, IconPalette, IconRocket, IconSchool, IconServer, IconSettings,
+  IconBug, IconBuildingSkyscraper, IconCalendarDue, IconChartBar, IconClipboardList,
+  IconCpu, IconHeadset, IconMessageCircle, IconPalette, IconRocket, IconSchool, IconServer, IconSettings,
   IconTrendingDown, IconUserCheck, IconUsersPlus, IconWorld,
   type Icon,
 } from '@tabler/icons-react';
@@ -28,7 +28,7 @@ export const SOURCE_ICONS: Record<Source['key'], Icon> = {
 export const ROLE_ICONS: Record<RoleKey, Icon> = {
   pm: IconClipboardList,
   be: IconServer,
-  fe: IconBrowser,
+  ai: IconCpu,
   ux: IconPalette,
   qa: IconBug,
   ops: IconSettings,
