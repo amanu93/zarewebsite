@@ -7,9 +7,13 @@ export const OK = '#34d399';
 export const WARN = '#f5b458';
 export const BAD = '#f47272';
 
-/** Start speed reads as a traffic light: ≤10 days green, ≤20 amber, else red. */
+/**
+ * Start speed reads as a traffic light: within two weeks green, within three
+ * amber, else red. Two weeks is the line because it is what Zare promises
+ * ("up to 2 weeks"), so every embedded start time reads as fast.
+ */
 export function deployColor(days: number): string {
-  return days <= 10 ? OK : days <= 20 ? WARN : BAD;
+  return days <= 14 ? OK : days <= 21 ? WARN : BAD;
 }
 
 /** The page's filled button: the one primary action in a block. */
