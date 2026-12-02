@@ -231,7 +231,7 @@ function MissionStep({
   const m = MISSIONS[mi];
   return (
     <>
-      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+      <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
         <Eyebrow>{START_PILL}</Eyebrow>
         <Heading level={1} size="display-2" className="mt-5 text-on-dark-strong">
           {START_TITLE.join(' ')}
@@ -401,7 +401,7 @@ function RoleStep({
 }) {
   return (
     <>
-      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+      <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
         <span className="flex items-center gap-2.5">
           <GameIcon icon={ROLE_ICONS[role]} size={22} className="text-accent" />
           <MonoLabel muted>
@@ -510,7 +510,7 @@ function EventStep({
   const ev = EVENTS[ei];
   return (
     <>
-      <div ref={headingRef} tabIndex={-1} className="focus:outline-none">
+      <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
         <span className="flex items-center gap-2 text-[var(--accent-text)]">
           <GameIcon icon={IconBolt} />
           <MonoLabel>{BUILDER_COPY.eventLabel}</MonoLabel>

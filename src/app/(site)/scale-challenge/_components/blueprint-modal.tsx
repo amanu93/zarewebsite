@@ -66,7 +66,11 @@ export function BlueprintModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-surface-ink/80 p-5 backdrop-blur-sm"
+      // The dialog renders outside the game's section, so it sets its own
+      // tone: without it the label, rule and heading colours are undefined
+      // and the form's labels and field borders disappear.
+      data-tone="deep"
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-surface-ink/80 p-5 text-on-dark backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sc-blueprint-title"
@@ -74,7 +78,9 @@ export function BlueprintModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative my-auto w-[460px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-6 focus:outline-none sm:p-8"
+        // Focused by script, never by Tab: it should not wear the site's focus ring.
+        style={{ outline: 'none' }}
+        className="relative my-auto w-[460px] max-w-full border border-[var(--rule-color)] bg-surface-deep p-6 sm:p-8"
       >
         <button
           type="button"
@@ -178,7 +184,8 @@ function Field({
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id}>
-        <MonoLabel muted size="caption">
+        {/* White, not muted: these are the only labels on the form. */}
+        <MonoLabel size="caption" className="text-on-dark-strong">
           {label}
         </MonoLabel>
       </label>
