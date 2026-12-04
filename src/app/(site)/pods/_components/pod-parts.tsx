@@ -43,6 +43,8 @@ import { consultationLink } from '@/constants';
 import {
   podPages,
   type IconItem,
+  type PodBattle,
+  type PodLogo,
   type PodKey,
   type PodTier,
   type Step,
@@ -360,16 +362,183 @@ export function QuoteGrid({ quotes, wideFirst }: { quotes: PodQuote[]; wideFirst
   );
 }
 
-export function MetricPair({ metrics }: { metrics: { value: string; label: string }[] }) {
+/** Client marks directly under the masthead, each on its white plate. */
+export function LogoStrip({ label, logos }: { label: string; logos: PodLogo[] }) {
   return (
-    <div className="mt-12 grid gap-5 md:grid-cols-2">
-      {metrics.map((m) => (
-        <div key={m.value} className={cn(panelSurface, 'border-l-2 border-l-accent p-7 md:p-9')}>
-          <span className="block font-mono text-metric text-accent-bright">{m.value}</span>
-          <p className="mt-4 max-w-[26em] text-body text-on-dark">{m.label}</p>
-        </div>
-      ))}
-    </div>
+    <Section tone="deep" label={label} compact className="!py-8 md:!py-9">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-10">
+        <MonoLabel muted className="shrink-0 lg:w-[200px]">
+          {label}
+        </MonoLabel>
+        <ul className="grid flex-1 grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+          {logos.map((logo) => (
+            <li
+              key={logo.name}
+              className={cn(logoPlate, 'flex h-[72px] items-center justify-center px-4')}
+            >
+              <Image
+                src={logo.src}
+                alt={logo.name}
+                width={160}
+                height={48}
+                className="max-h-11 w-auto max-w-full object-contain"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
+}
+
+function BattleCell({ text }: { text: string }) {
+  const mark = text.startsWith('x ') ? 'cross' : text.startsWith('v ') ? 'check' : null;
+  const Mark = mark === 'cross' ? IconX : IconCheck;
+  return (
+    <td className="border-b border-[var(--rule-color)] px-5 py-4 align-top text-body-sm text-on-dark-muted">
+      <span className="flex items-start gap-2.5">
+        {mark ? (
+          <Mark
+            size={mark === 'cross' ? 16 : 18}
+            stroke={2.2}
+            aria-hidden="true"
+            className={cn('mt-1 shrink-0', mark === 'check' && 'text-accent')}
+          />
+        ) : null}
+        <span>{mark ? text.slice(2) : text}</span>
+      </span>
+    </td>
+  );
+}
+
+/**
+ * How a pod compares: the price of the same team three ways, the four
+ * advantages, then the row-by-row table. The Zare column is tinted, not
+ * given the highlight surface, which a view may use only once.
+ */
+export function BattleChart({ battle }: { battle: PodBattle }) {
+  const [zare, ...others] = battle.columns;
+  return (
+    <Section tone="navy" label="How we compare" atmosphere="quiet">
+      <Eyebrow>How we compare</Eyebrow>
+      <Heading level={2} className="mt-6 max-w-[17em]">
+        {battle.title} <span className="text-accent-bright">{battle.titleAccent}</span>
+      </Heading>
+      <p className="mt-6 max-w-[46em] text-body text-on-dark-muted">{battle.lead}</p>
+
+      <div className={cn(panelSurface, 'mt-14 bg-surface-ink/50 p-6 md:p-9')}>
+        <MonoLabel muted>{battle.barLabel}</MonoLabel>
+        <ul className="mt-7 flex flex-col gap-5">
+          {battle.bars.map((bar) => (
+            <li
+              key={bar.label}
+              className="grid items-center gap-x-6 gap-y-2 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]"
+            >
+              <span
+                className={cn(
+                  'font-display text-body-sm font-semibold',
+                  bar.zare ? 'text-on-dark-strong' : 'text-on-dark',
+                )}
+              >
+                {bar.label}
+              </span>
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span
+                  aria-hidden="true"
+                  style={{ width: `${bar.share}%` }}
+                  className={cn(
+                    'block h-7 min-w-6 rounded-sm',
+                    bar.zare ? 'bg-accent-bright' : 'bg-on-dark-muted/45',
+                  )}
+                />
+                <span
+                  className={cn(
+                    'whitespace-nowrap font-mono text-[22px] font-medium',
+                    bar.zare ? 'text-accent-bright' : 'text-on-dark-strong',
+                  )}
+                >
+                  {bar.amount}
+                </span>
+                <span className="text-caption text-on-dark-muted">{bar.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 font-display text-heading text-on-dark-strong">{battle.barLine}</p>
+      </div>
+
+      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {battle.tiles.map((tile, i) => (
+          <Reveal key={tile.title} delay={i * 80}>
+            <article className={cn(panelSurface, 'h-full border-t-2 border-t-accent p-6')}>
+              <Heading level={3} size="heading">
+                {tile.title}
+              </Heading>
+              <p className="mt-3 text-body-sm text-on-dark-muted">{tile.body}</p>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+
+      <div
+        role="region"
+        aria-label="Comparison table"
+        tabIndex={0}
+        className={cn(panelSurface, 'mt-14 overflow-x-auto')}
+      >
+        <table className="w-full min-w-[1040px] border-collapse text-left">
+          <thead>
+            <tr>
+              <th scope="col" className="w-[17%] border-b border-[var(--rule-color)] px-5 py-5">
+                <MonoLabel muted>What you get</MonoLabel>
+              </th>
+              <th
+                scope="col"
+                className="w-[25%] border-x border-b-2 border-accent bg-accent/10 px-5 py-5 font-display text-body font-semibold text-on-dark-strong"
+              >
+                {zare}
+              </th>
+              {others.map((c) => (
+                <th
+                  key={c}
+                  scope="col"
+                  className="border-b border-[var(--rule-color)] px-5 py-5 font-display text-body-sm font-semibold text-on-dark-strong"
+                >
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {battle.rows.map(([measure, ours, ...rest]) => (
+              <tr key={measure}>
+                <th
+                  scope="row"
+                  className="border-b border-[var(--rule-color)] px-5 py-4 align-top text-body-sm font-semibold text-on-dark-strong"
+                >
+                  {measure}
+                </th>
+                <td className="border-x border-b border-accent border-b-[var(--rule-color)] bg-accent/10 px-5 py-4 align-top text-body-sm text-on-dark-strong">
+                  <span className="flex items-start gap-2.5">
+                    <IconCheck
+                      size={18}
+                      stroke={2.2}
+                      aria-hidden="true"
+                      className="mt-1 shrink-0 text-accent-bright"
+                    />
+                    <span>{ours}</span>
+                  </span>
+                </td>
+                {rest.map((text, i) => (
+                  <BattleCell key={i} text={text} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-6 max-w-[72em] text-caption text-on-dark-muted">{battle.footnote}</p>
+    </Section>
   );
 }
 

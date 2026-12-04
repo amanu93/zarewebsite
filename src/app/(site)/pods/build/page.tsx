@@ -16,9 +16,10 @@ import { cn } from '@/lib/utils';
 
 import { CaseScreenshot } from '../../work/_components/case-screenshot';
 import {
+  BattleChart,
   IconGrid,
+  LogoStrip,
   MarkList,
-  MetricPair,
   PodCta,
   PodHero,
   PodIcon,
@@ -62,6 +63,8 @@ export default function BuildPodsPage() {
           tiers={build.tiers}
           note={build.heroNote}
         />
+
+        <LogoStrip label={build.logos.label} logos={build.logos.items} />
 
         <Section tone="paper" label={build.shift.title}>
           <PodSectionHead eyebrow="The shift" title={build.shift.title} lead={build.shift.lead} />
@@ -227,11 +230,6 @@ export default function BuildPodsPage() {
           <p className="mt-8 max-w-[56em] text-caption text-[var(--muted-color)]">{build.pricing.note}</p>
         </Section>
 
-        <Section tone="navy" label={build.cost.title} atmosphere="quiet">
-          <PodSectionHead eyebrow="Cost" title={build.cost.title} lead={build.cost.lead} />
-          <MetricPair metrics={build.cost.metrics} />
-        </Section>
-
         <Section tone="mist" label={build.included.title}>
           <PodSectionHead eyebrow="What's included" title={build.included.title} />
           <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -282,6 +280,8 @@ export default function BuildPodsPage() {
           </div>
           <p className="mt-8 text-body-sm text-on-dark-muted">{build.commitments.note}</p>
         </Section>
+
+        <BattleChart battle={build.battle} />
 
         <PodCta pod="build" title={build.cta.title} body={build.cta.body} />
       </main>
