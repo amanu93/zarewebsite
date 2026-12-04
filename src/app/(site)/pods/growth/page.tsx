@@ -13,9 +13,10 @@ import { growth } from '@/content/pods';
 import { cn } from '@/lib/utils';
 
 import {
+  BattleChart,
   IconGrid,
+  LogoStrip,
   MarkList,
-  MetricPair,
   PodCta,
   PodHero,
   PodSectionHead,
@@ -54,6 +55,8 @@ export default function GrowthPodsPage() {
           tiers={growth.tiers}
           note={growth.heroNote}
         />
+
+        <LogoStrip label={growth.logos.label} logos={growth.logos.items} />
 
         <Section tone="paper" label={o.title}>
           <PodSectionHead eyebrow="Outcomes" title={o.title} lead={o.lead} />
@@ -217,10 +220,7 @@ export default function GrowthPodsPage() {
           <StepList steps={growth.start.steps} />
         </Section>
 
-        <Section tone="navy" label={growth.cost.title} atmosphere="quiet">
-          <PodSectionHead eyebrow="Cost" title={growth.cost.title} lead={growth.cost.lead} />
-          <MetricPair metrics={growth.cost.metrics} />
-        </Section>
+        <BattleChart battle={growth.battle} />
 
         <Section
           tone="deep"
