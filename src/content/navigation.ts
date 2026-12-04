@@ -20,6 +20,7 @@ import { consultationLink } from '@/constants';
 import { servicePaths } from '@/content/services';
 import { ABOUT_KICKER } from '@/content/about';
 import { RESPONSE_PROMISE } from '@/content/contact';
+import { build, growth, podPages } from '@/content/pods';
 
 export interface NavItem {
   title: string;
@@ -56,6 +57,17 @@ const whatWeDo: NavGroup = {
       subtitle: p.headline,
       href: `/#${p.id}`,
     })),
+    // The two packaged offers. Subtitles are the pages' own headlines.
+    {
+      title: podPages.build.name,
+      subtitle: `${build.title} ${build.titleAccent}`,
+      href: podPages.build.href,
+    },
+    {
+      title: podPages.growth.name,
+      subtitle: `${growth.title} ${growth.titleAccent}`,
+      href: podPages.growth.href,
+    },
     {
       title: 'How we work',
       // services.ts embedded definition, the sentence that defines the model.
