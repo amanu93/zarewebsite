@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {
+  IconArrowRight,
+  IconStack2,
   IconTerminal2,
   IconHeadset,
   IconReceipt2,
@@ -137,6 +139,41 @@ function PathSection({ path, tone }: { path: ServicePath; tone: 'deep' | 'mist' 
             >
               {path.cta.label}
             </Link>
+
+            {/* The packaged team on this path, one click from the homepage. */}
+            {path.pod ? (
+              <Link
+                href={path.pod.href}
+                className="group mt-2 flex w-full max-w-[36em] items-center justify-between gap-5 border border-[var(--rule-color)] p-5 no-underline transition-colors duration-150 hover:border-accent focus-visible:border-accent"
+              >
+                <span className="flex items-start gap-4">
+                  <IconStack2
+                    size={24}
+                    stroke={1.9}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0 text-[var(--accent-text)]"
+                  />
+                  <span className="flex flex-col gap-1">
+                    <span className="font-display text-body font-semibold text-[var(--heading-color)]">
+                      {path.pod.name}
+                    </span>
+                    <span className="text-body-sm text-[var(--muted-color)]">{path.pod.lead}</span>
+                    <MonoLabel size="caption" className="mt-1 text-[var(--accent-text)]">
+                      {path.pod.price}
+                    </MonoLabel>
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5 font-mono text-label uppercase text-[var(--accent-text)]">
+                  <span className="hidden sm:inline">Learn more</span>
+                  <IconArrowRight
+                    size={18}
+                    stroke={1.9}
+                    aria-hidden="true"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </span>
+              </Link>
+            ) : null}
           </div>
 
           {/* Stacked under the CTA on small screens, the capability list

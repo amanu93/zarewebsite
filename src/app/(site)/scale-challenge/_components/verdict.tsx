@@ -1,13 +1,14 @@
 'use client';
 
-import { IconCalendarEvent, IconClock, IconMail, IconPigMoney, IconRefresh, IconUsers, IconWallet } from '@tabler/icons-react';
+import Link from 'next/link';
+import { IconArrowRight, IconCalendarEvent, IconClock, IconMail, IconPigMoney, IconRefresh, IconUsers, IconWallet } from '@tabler/icons-react';
 
 import { highlightSurface, panelSurface } from '@/components/content/surface';
 import { Eyebrow } from '@/components/typography/eyebrow';
 import { Heading } from '@/components/typography/heading';
 import { MonoLabel } from '@/components/typography/mono-label';
 import { siteName } from '@/constants';
-import { BUILDER_COPY, EVENTS, SOURCES } from '@/content/scale-challenge';
+import { BUILDER_COPY, EVENTS, RESULT_POD_LINK, SOURCES } from '@/content/scale-challenge';
 import { archetype, fmtUsd, insight, rank, type Calc } from '@/lib/scale-challenge/engine';
 import { fullyEmbeddedCost, resultCta } from '@/lib/scale-challenge/result-cta';
 import { cn } from '@/lib/utils';
@@ -186,6 +187,12 @@ export function Verdict({
             <GameIcon icon={IconRefresh} size={16} />
             {BUILDER_COPY.playAgain}
           </button>
+          {RESULT_POD_LINK[c.m.name] ? (
+            <Link href={RESULT_POD_LINK[c.m.name].href} className={cn(TEXT_LINK, 'gap-1.5')}>
+              <GameIcon icon={IconArrowRight} size={16} />
+              {RESULT_POD_LINK[c.m.name].label}
+            </Link>
+          ) : null}
         </div>
       </div>
 

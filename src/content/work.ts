@@ -140,6 +140,8 @@ interface CaseBase {
   /** How Zare actually worked with the client. */
   delivery?: string;
   quote?: CaseQuote;
+  /** A closing line pointing to the offer that built this, e.g. Build Pods. */
+  podLink?: { lead: string; label: string; href: string };
   /**
    * Real screenshots only — see CaseImage. Absent renders no gallery.
    *
@@ -302,6 +304,11 @@ export const caseStudies: CaseStudy[] = [
   {
     kind: "system",
     slug: "womentor-africa-mentorship-platform",
+    podLink: {
+      lead: "Built by a Zare team. Want your own?",
+      label: "See Build Pods",
+      href: "/pods/build",
+    },
     // Company Profile 2026, page 7. Two marks, as the profile shows them.
     profile: {
       format: "spread",
@@ -362,17 +369,17 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         src: womentorAdminMatching,
-        alt: "A mentee's record in the admin console, showing three matched mentors each scored by an automatic match and an AI match, with the AI's reasoning open",
+        alt: "A mentee record in the Womentor admin console, showing matched mentors each scored by a rule-based auto match and an AI match, with the AI reasoning open",
         caption:
-          "Matching, the part that had to be defensible: every candidate mentor carries two scores — an automatic one and an AI one — and the reasoning is written out in full before an administrator confirms or declines. The mentee's contact details are masked here.",
+          "Two-layer matching: every candidate mentor gets a rule-based, deterministic match score and an AI match score, with the AI's reasoning written out before an administrator confirms.",
         kind: "product",
         surface: "admin"
       },
       {
         src: womentorMenteeHome,
-        alt: "A mentee's home screen: a passed session awaiting confirmation, the tasks attached to it, and the mentorship plan beside it",
+        alt: "Mentorship management in Womentor: a mentee's home screen with a passed session awaiting confirmation, its tasks, and the mentorship plan beside it",
         caption:
-          "A mentee’s home. The passed session asks to be confirmed, its tasks are split into before, during and after, and the plan runs alongside with the next session already scheduled.",
+          "Mentorship management: each pair follows a custom-built plan or a ready-made template, with sessions, goals and tasks before, during and after each meeting tracked in one place.",
         kind: "product",
         surface: "participant"
       },

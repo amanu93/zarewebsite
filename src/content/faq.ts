@@ -10,6 +10,8 @@
  * text so the schema stays truthful to the page.
  */
 
+import { build, growth } from '@/content/pods';
+
 export interface Faq {
   q: string;
   a: string;
@@ -18,6 +20,8 @@ export interface Faq {
 export interface FaqGroup {
   title: string;
   items: readonly Faq[];
+  /** Pages the group points on to, shown under its title. */
+  links?: readonly { href: string; label: string }[];
 }
 
 export const faqGroups: readonly FaqGroup[] = [
@@ -82,6 +86,21 @@ export const faqGroups: readonly FaqGroup[] = [
         q: 'Who owns the intellectual property?',
         a: 'You do. IP transfers to you on delivery and final payment, and every contract carries full IP assignment, under US contracts governed by Delaware law.',
       },
+    ],
+  },
+  {
+    // Drawn from the pod pages' own FAQs, so the answers cannot drift.
+    title: 'Pods',
+    links: [
+      { href: '/pods/growth', label: 'Growth Pods' },
+      { href: '/pods/build', label: 'Build Pods' },
+    ],
+    items: [
+      growth.faq[0],
+      growth.faq[1],
+      build.faq[0],
+      build.faq[1],
+      build.faq[2],
     ],
   },
   {

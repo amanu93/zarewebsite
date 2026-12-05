@@ -348,6 +348,15 @@ export const RESULT_CTA_FALLBACK = 'Want to see the mix that fits your real team
 /** Indexes match SOURCES. Short enough for a switch on a phone. */
 export const SOURCE_SHORT: [string, string, string] = ['In-house hire', 'Agency', 'Zare embedded'];
 
+/**
+ * The pod that matches each mission, linked from its result. Keyed by
+ * mission name, like RESULT_CTA_MISSION_ASK.
+ */
+export const RESULT_POD_LINK: Record<string, { label: string; href: string }> = {
+  'Launch a SaaS Product': { label: 'See Build Pods', href: '/pods/build' },
+  'Scale Your GTM & Sales Team': { label: 'See Growth Pods', href: '/pods/growth' },
+};
+
 export const BUILDER_COPY = {
   missionLabel: 'Pick a mission',
   start: 'Start the mission',

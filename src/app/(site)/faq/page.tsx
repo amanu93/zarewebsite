@@ -5,6 +5,7 @@ import {
   IconUsersGroup,
   IconCode,
   IconReceipt2,
+  IconStack2,
 } from '@tabler/icons-react';
 
 import { Header } from '@/components/layout/header';
@@ -40,6 +41,7 @@ const GROUP_ICONS = [
   IconCompass,
   IconUsersGroup,
   IconCode,
+  IconStack2,
   IconReceipt2,
 ] as const;
 
@@ -94,6 +96,20 @@ export default function FaqPage() {
                   <h2 className="m-0">
                     <Eyebrow>{group.title}</Eyebrow>
                   </h2>
+                  {group.links ? (
+                    <ul className="flex flex-col gap-1.5">
+                      {group.links.map((l) => (
+                        <li key={l.href}>
+                          <Link
+                            href={l.href}
+                            className="text-body-sm font-semibold text-[var(--accent-text)] hover:underline"
+                          >
+                            {l.label} →
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
                 <div className="flex flex-col border-t border-[var(--rule-color)]">
                   {group.items.map((f, i) => (

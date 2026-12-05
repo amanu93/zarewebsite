@@ -9,6 +9,7 @@ import { MonoLabel } from '@/components/typography/mono-label';
 import { Reveal } from '@/components/motion/reveal';
 import { panelSurface } from '@/components/content/surface';
 import { siteUrl } from '@/constants';
+import { growthPodsJsonLd } from '@/lib/seo';
 import { growth } from '@/content/pods';
 import { cn } from '@/lib/utils';
 
@@ -18,16 +19,31 @@ import {
   LogoStrip,
   MarkList,
   PodCta,
+  PodFaq,
   PodHero,
   PodSectionHead,
   QuoteGrid,
   StepList,
 } from '../_components/pod-parts';
 
+const TITLE = 'Growth Pods: your own sales and marketing team';
+
 export const metadata: Metadata = {
-  title: 'Growth Pods',
+  title: TITLE,
   description: growth.metaDescription,
   alternates: { canonical: `${siteUrl}/pods/growth` },
+  // The image comes from ./opengraph-image.tsx.
+  openGraph: {
+    title: TITLE,
+    description: growth.metaDescription,
+    url: `${siteUrl}/pods/growth`,
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: growth.metaDescription,
+  },
 };
 
 /**
@@ -43,6 +59,10 @@ export default function GrowthPodsPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(growthPodsJsonLd) }}
+      />
       <Header />
 
       <main id="main" className="pt-header-h md:pt-header-h-md">
@@ -231,6 +251,11 @@ export default function GrowthPodsPage() {
           <PodSectionHead eyebrow="Clients" title={growth.clients.title} lead={growth.clients.lead} />
           <QuoteGrid quotes={growth.clients.quotes} />
         </Section>
+
+        <PodFaq
+          title="Questions about Growth Pods"
+          items={growth.faq}
+        />
 
         <PodCta pod="growth" title={growth.cta.title} body={growth.cta.body} />
       </main>

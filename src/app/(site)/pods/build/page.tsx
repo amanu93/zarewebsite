@@ -10,6 +10,7 @@ import { MonoLabel } from '@/components/typography/mono-label';
 import { Reveal } from '@/components/motion/reveal';
 import { logoPlate, panelSurface } from '@/components/content/surface';
 import { siteUrl } from '@/constants';
+import { buildPodsJsonLd } from '@/lib/seo';
 import { build } from '@/content/pods';
 import { getCase } from '@/content/work';
 import { cn } from '@/lib/utils';
@@ -17,10 +18,12 @@ import { cn } from '@/lib/utils';
 import { CaseScreenshot } from '../../work/_components/case-screenshot';
 import {
   BattleChart,
+  FeaturePills,
   IconGrid,
   LogoStrip,
   MarkList,
   PodCta,
+  PodFaq,
   PodHero,
   PodIcon,
   PodSectionHead,
@@ -28,10 +31,24 @@ import {
   StepList,
 } from '../_components/pod-parts';
 
+const TITLE = 'Build Pods: a tech team embedded in your company';
+
 export const metadata: Metadata = {
-  title: 'Build Pods',
+  title: TITLE,
   description: build.metaDescription,
   alternates: { canonical: `${siteUrl}/pods/build` },
+  // The image comes from ./opengraph-image.tsx.
+  openGraph: {
+    title: TITLE,
+    description: build.metaDescription,
+    url: `${siteUrl}/pods/build`,
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: build.metaDescription,
+  },
 };
 
 /**
@@ -51,6 +68,10 @@ export default function BuildPodsPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildPodsJsonLd) }}
+      />
       <Header />
 
       <main id="main" className="pt-header-h md:pt-header-h-md">
@@ -133,6 +154,11 @@ export default function BuildPodsPage() {
               </Reveal>
             ))}
           </div>
+          <FeaturePills
+            title={build.showcase.platformFeatures.title}
+            items={build.showcase.platformFeatures.items}
+            more={build.showcase.platformFeatures.more}
+          />
           <IconGrid items={build.showcase.facts} />
 
           <div className="mt-20">
@@ -282,6 +308,11 @@ export default function BuildPodsPage() {
         </Section>
 
         <BattleChart battle={build.battle} />
+
+        <PodFaq
+          title="Questions about Build Pods"
+          items={build.faq}
+        />
 
         <PodCta pod="build" title={build.cta.title} body={build.cta.body} />
       </main>

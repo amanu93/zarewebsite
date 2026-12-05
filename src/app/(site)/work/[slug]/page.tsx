@@ -263,6 +263,15 @@ export default async function CaseStudyPage({ params }: Props) {
               />
             </div>
           ) : null}
+
+          {c.podLink ? (
+            <p className="mt-16 border-t border-[var(--rule-color)] pt-10 text-body">
+              {c.podLink.lead}{' '}
+              <Link href={c.podLink.href} className="font-semibold text-[var(--accent-text)] hover:underline">
+                {c.podLink.label} →
+              </Link>
+            </p>
+          ) : null}
         </Section>
 
         {/* ----------------------------------------------------- related */}
