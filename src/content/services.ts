@@ -5,6 +5,8 @@
  * out.
  */
 
+import { build, growth, podPages } from '@/content/pods';
+
 export interface SubPath {
   tag: string;
   title: string;
@@ -38,6 +40,12 @@ export interface ServicePath {
   comparison?: readonly ComparisonRow[];
   cta: { label: string; href: string };
   /**
+   * The packaged offer on this path, linked under the CTA so a reader who
+   * wants a team for a monthly fee finds the pod page. Prices come from
+   * content/pods.ts so they cannot drift.
+   */
+  pod?: { name: string; lead: string; price: string; href: string };
+  /**
    * Rendered before anything else in the panel. "Embedded engineering"
    * collides with "embedded systems" for exactly the technical audience we
    * are addressing, and without this a reader files Zare next to Toptal.
@@ -64,6 +72,12 @@ export const servicePaths: ServicePath[] = [
       'Custom ERP and CRM systems',
     ],
     cta: { label: 'Build with Zare', href: '/contact?pathway=project' },
+    pod: {
+      name: podPages.build.name,
+      lead: 'Your own tech team, embedded in your company, for one fixed monthly fee.',
+      price: `From ${build.tiers[0].price} a month`,
+      href: podPages.build.href,
+    },
   },
   {
     id: 'embedded',
@@ -124,5 +138,11 @@ export const servicePaths: ServicePath[] = [
       },
     ],
     cta: { label: 'Build an embedded team', href: '/contact?pathway=team' },
+    pod: {
+      name: podPages.growth.name,
+      lead: 'A dedicated sales, marketing and automation team that works under your direction.',
+      price: `From ${growth.tiers[0].price} a month`,
+      href: podPages.growth.href,
+    },
   },
 ];
