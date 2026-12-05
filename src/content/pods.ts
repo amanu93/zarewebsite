@@ -46,21 +46,29 @@ export interface PodLogo {
  * The "how we compare" band. Figures use the Scale Challenge basis
  * (content/scale-challenge.ts): US in-house is BLS salary plus benefits, the
  * agency figure is an estimate, and both are summed for the pod's roles.
- * In `rows`, each entry is [measure, zare, agency, freelance, inHouse]; a
- * leading "x " or "v " on a competitor cell draws a cross or a check.
+ * In `rows`, each entry is [measure, zare, agency, inHouse]; a leading "x "
+ * or "v " on a competitor cell draws a cross or a check.
  */
 export interface PodBattle {
   title: string;
   titleAccent: string;
   lead: string;
   barLabel: string;
-  /** `share` is the bar length as a percentage of the track. */
-  bars: { label: string; amount: string; note: string; share: number; zare?: boolean }[];
+  /**
+   * `share` is the bar length as a percentage of the track. `per` is set in a
+   * smaller weight after the amount; `note` carries the annual figure.
+   */
+  bars: { label: string; amount: string; per: string; note: string; share: number; zare?: boolean }[];
   barLine: string;
   tiles: { title: string; body: string }[];
-  columns: [string, string, string, string];
-  rows: [string, string, string, string, string][];
+  columns: [string, string, string];
+  rows: [string, string, string, string][];
   footnote: string;
+}
+
+export interface Faq {
+  q: string;
+  a: string;
 }
 
 export interface Step {
@@ -72,6 +80,43 @@ const byClient = (name: string): Testimonial => {
   const t = testimonials.find((x) => x.attribution === name);
   if (!t) throw new Error(`Missing testimonial: ${name}`);
   return t;
+};
+
+/**
+ * The client band under both heroes: the full "Our Clients" grid on page 2
+ * of the Company Profile 2026, in its order. Each mark sits on a white plate
+ * in its own colours. Sabbell, Gursha, Just Kids, Sunbeam ABA Center, AHF and
+ * Kazana Group were extracted from the profile PDF and are low resolution;
+ * replace them when originals arrive.
+ */
+export const podLogos = {
+  label: 'Trusted by 20+ clients across the US, Europe and Africa',
+  items: [
+    { name: 'Mastercard Foundation Africa Growth Fund', src: '/clients/africa-growth-fund.svg' },
+    { name: 'AFIG Funds', src: '/clients/afig-funds.png' },
+    { name: 'Joveo', src: '/clients/joveo.svg' },
+    { name: 'KEFI Gold and Copper', src: '/clients/KEFI.png' },
+    { name: 'Tenasol', src: '/clients/tenasol.avif' },
+    { name: 'Pickrell Global Technologies', src: '/clients/pickrell.png' },
+    { name: 'Kagool', src: '/clients/kagol.svg' },
+    { name: 'KeySquare Labs', src: '/clients/keysquare.png' },
+    { name: 'Stratech Consulting', src: '/clients/stratech.webp' },
+    { name: '10.13 Enterprise', src: '/clients/10-13.png' },
+    { name: 'USP Transportation', src: '/clients/usp.webp' },
+    { name: 'HK Financial Advisory', src: '/clients/hk-financial.svg' },
+    { name: 'Sabbell', src: '/clients/sabbell.png' },
+    { name: 'Gursha Ethiopian Kitchen', src: '/clients/gursha.png' },
+    { name: 'Just Kids', src: '/clients/just-kids.png' },
+    { name: 'Sunbeam ABA Center', src: '/clients/sunbeam.png' },
+    { name: '251 Marketing', src: '/clients/251-logo.png' },
+    { name: 'CRDLE', src: '/clients/crdle.png' },
+    { name: 'AHF', src: '/clients/ahf.png' },
+    { name: 'Africa Communications Media Group', src: '/clients/acmg.png' },
+    { name: 'Kazana Group', src: '/clients/kazana.png' },
+    { name: 'Medrafa', src: '/clients/medrafa.png' },
+    { name: 'Exelia Technologies', src: '/clients/exelia.png' },
+    { name: 'Signature Residence', src: '/clients/signature-residence.png' },
+  ] satisfies PodLogo[],
 };
 
 /* ------------------------------------------------------------------ */
@@ -109,17 +154,7 @@ export const growth = {
   ] satisfies PodTier[],
   heroNote:
     'Outcome ranges are confirmed in discovery, before you commit to targets. Plus a one-time $3,000 executive dashboard licensing fee at contract signature.',
-  logos: {
-    label: "Teams we've placed for",
-    items: [
-      { name: 'CRDLE', src: '/clients/crdle.png' },
-      { name: '10.13 Enterprise', src: '/clients/10-13.png' },
-      { name: 'Exelia Technologies', src: '/clients/exelia.png' },
-      { name: 'Pickrell Global Technologies', src: '/clients/pickrell.png' },
-      { name: 'Joveo', src: '/clients/joveo.svg' },
-      { name: 'Kagool', src: '/clients/kagol.svg' },
-    ] satisfies PodLogo[],
-  },
+  logos: podLogos,
 
   outcomes: {
     title: 'What your pod delivers',
@@ -269,34 +304,34 @@ export const growth = {
     title: 'Others sell you hours.',
     titleAccent: 'We build your pod around outcomes.',
     lead: 'Most outsourcing companies rent you an assistant by the hour and leave the results to you. A Growth Pod is a whole sales, marketing and automation team built around meeting, revenue and engagement targets, which we confirm with you in discovery. And it costs less.',
-    barLabel: 'The same five-person sales and marketing team, per month',
+    barLabel: 'What the same five-person sales and marketing team costs',
     bars: [
-      { label: 'Hired in the US', amount: '$52,700', note: 'salaries and benefits', share: 62 },
-      { label: 'Outsourcing agency', amount: '$24,000', note: 'estimated agency rates', share: 28 },
-      { label: 'Zare Growth Pod, Scale', amount: 'from $15,000', note: 'all-in, one invoice', share: 17.5, zare: true },
+      { label: 'Hired in the US', amount: '$52,700', per: 'a month', note: '$632,400 a year in salaries and benefits', share: 62 },
+      { label: 'Outsourcing agency', amount: '$24,000', per: 'a month', note: '$288,000 a year at estimated agency rates', share: 28 },
+      { label: 'Zare Growth Pod, Scale', amount: 'from $15,000', per: 'a month', note: 'from $180,000 a year, all-in, one invoice', share: 17.5, zare: true },
     ],
     barLine: '72% less than hiring in the US. 38% less than a typical outsourcing agency.',
     tiles: [
       { title: 'Lower price, higher bar', body: "Every person passes an eight-step vetting pipeline, and we pay at least 50% above Ethiopia's national average salary, so good people stay." },
       { title: 'Your working day', body: 'Addis Ababa is 7 to 8 hours ahead of US East and 1 to 2 hours from central Europe. India is 9.5 to 10.5 hours ahead, the Philippines 12 to 13.' },
       { title: 'Clear communication', body: 'English communication is assessed before anyone joins a pod. Your team works in your Slack, your standups and your tools.' },
-      { title: 'We stay along', body: 'A monthly service review, HR and IT support in the background, and replacement sourcing within 2 business days if someone leaves.' },
+      { title: 'We stay along', body: 'A monthly service review, HR and IT support in the background, and a replacement within 5 business days if someone leaves.' },
     ],
-    columns: ['Zare Growth Pod', 'Outsourcing agency', 'Freelance marketplace', 'US in-house hire'],
+    columns: ['Zare Growth Pod', 'Outsourcing agency', 'US in-house hire'],
     rows: [
-      ['The model', 'Outcome-based: built around meeting, revenue and engagement targets confirmed in discovery', 'x Billed by the hour or the seat', 'x Billed by the hour', 'Salary, whatever the results'],
-      ['Five-person team, per month', 'From $15,000, all-in', 'About $24,000', 'Varies by freelancer', 'About $52,700'],
-      ['Who you get', 'A team: sales, marketing, customer success and automation engineers', 'One assistant per seat', 'Individuals you coordinate', 'One hire per role'],
-      ['Works only for you', 'Dedicated, full time', 'Varies by plan', 'x Often split across clients', 'v Yes'],
-      ['CRM and AI automation', 'Automation engineers in every pod', 'x Rarely included', 'x Hire separately', 'x Hire separately'],
-      ['Vetting', 'Eight-step pipeline, including a communication assessment and a practical project', 'Varies by provider', 'x You screen applicants yourself', 'You run recruiting'],
-      ['Time zone', '7 to 8 hours ahead of US East; 1 to 2 hours from central Europe', 'India 9.5 to 10.5 hours ahead; Philippines 12 to 13', 'Varies', 'v Same'],
-      ['Time to start', '2 to 3 screened candidates per role within 10 business days', 'About 2 weeks', 'Varies', '3 to 9 weeks to a first candidate'],
-      ['Payroll, HR and compliance', 'Handled by Zare as the legal employer', 'v Handled by the agency', 'x Your contracts to manage', 'x Yours to run'],
-      ['If someone leaves', 'Replacement sourcing starts within 2 business days', 'Varies', 'x You start over', 'x You re-hire'],
-      ['Visibility', 'Executive dashboard and a monthly service review', 'x Timesheets', 'x Timesheets', 'x Build it yourself'],
+      ['The model', 'Outcome-based: built around meeting, revenue and engagement targets confirmed in discovery', 'x Billed by the hour or the seat', 'Salary, whatever the results'],
+      ['Five-person team, per month', 'From $15,000 ($180,000 a year), all-in', 'About $24,000 ($288,000 a year)', 'About $52,700 ($632,400 a year)'],
+      ['Who you get', 'A team: sales, marketing, customer success and automation engineers', 'One assistant per seat', 'One hire per role'],
+      ['Works only for you', 'Dedicated, full time', 'Varies by plan', 'v Yes'],
+      ['CRM and AI automation', 'Automation engineers in every pod', 'x Rarely included', 'x Hire separately'],
+      ['Vetting', 'Eight-step pipeline, including a communication assessment and a practical project', 'Varies by provider', 'You run recruiting'],
+      ['Time zone', '7 to 8 hours ahead of US East; 1 to 2 hours from central Europe', 'India 9.5 to 10.5 hours ahead; Philippines 12 to 13', 'v Same'],
+      ['Time to start', '2 to 3 screened candidates per role within 10 business days', 'About 2 weeks', '3 to 9 weeks to a first candidate'],
+      ['Payroll, HR and compliance', 'Handled by Zare as the legal employer', 'v Handled by the agency', 'x Yours to run'],
+      ['If someone leaves', 'Replacement within 5 business days', 'Varies', 'x You re-hire'],
+      ['Visibility', 'Executive dashboard and a monthly service review', 'x Timesheets', 'x Build it yourself'],
     ],
-    footnote: 'US in-house cost is the BLS median salary for each role plus benefits. The outsourcing figure is an estimate: the midpoint of published 2026 agency rates across India, the Philippines, Ukraine and Europe, at 160 hours a month. Both use the same basis as our Scale Challenge. Time differences are against US Eastern time. Other columns describe typical providers; individual companies vary. Pod outcomes are ranges confirmed in discovery, not guarantees.',
+    footnote: 'How we got the numbers. US in-house: the US Bureau of Labor Statistics median salary for each of the five roles (May 2025: a sales representative, a marketing specialist, a customer service representative, a software developer and a systems analyst), plus benefits at the BLS employer cost ratio for private industry (wages are about 70% of total pay, June 2026). These are national medians, before recruiting fees, equipment and office costs; senior hires in major US cities cost more. Outsourcing agency: our estimate, the midpoint of published 2026 agency rates across India, the Philippines, Ukraine and Europe, at 160 hours a month. Time differences are against US Eastern time. Other columns describe typical providers; individual companies vary. Pod outcomes are ranges confirmed in discovery, not guarantees.',
   } satisfies PodBattle,
 
   clients: {
@@ -325,6 +360,22 @@ export const growth = {
     ],
   },
 
+  /**
+   * Shown on the page (visible, open by default), marked up as FAQPage, and
+   * listed in the Pods group on /faq. Drafts from the 2026-12 handoff, built
+   * only from facts already in this file; final wording needs sign-off.
+   */
+  faq: [
+    { q: 'What is a Growth Pod?', a: 'A Growth Pod is a dedicated sales, marketing, customer success and automation team that works under your direction. Zare employs the team, provides their workstations, IT and HR support, and sends you one monthly invoice.' },
+    { q: 'How much does a Growth Pod cost?', a: 'Ignite is $5,000 a month, Accelerate $7,500 and Scale from $15,000, plus a one-time $3,000 executive dashboard licensing fee at contract signature.' },
+    { q: 'Do you guarantee meetings or revenue?', a: 'No fixed numbers are promised up front. Targets are shown as ranges and confirmed in discovery, after we study your market, your products or services and your sales so far.' },
+    { q: 'Who directs the team?', a: 'You do. Your supervisor brings the team into your tools and sets the work; Zare handles HR, payroll and IT in the background.' },
+    { q: 'How quickly can a team start?', a: 'We send 2 to 3 screened candidates per role within 10 business days, and you interview and choose who joins.' },
+    { q: 'What happens if someone leaves?', a: 'We provide a replacement within 5 business days.' },
+    { q: 'What time zone does the team work in?', a: 'The team is in Addis Ababa, 7 to 8 hours ahead of US Eastern time and 1 to 2 hours from central Europe.' },
+    { q: 'How does a Growth Pod compare with hiring in the US?', a: 'A comparable five-person team hired in the US costs about $52,700 a month in salaries and benefits, based on BLS medians. A Scale Growth Pod starts at $15,000 a month.' },
+  ] satisfies Faq[],
+
   cta: {
     title: 'Get your own growth team',
     body: 'Tell us the work you want off your plate. In 30 minutes we will tell you which pod fits.',
@@ -350,17 +401,7 @@ export const build = {
   ] satisfies PodTier[],
   heroNote:
     'Discovery is the first 2 weeks of your first month, included in the monthly fee. After launch, we stay with you.',
-  logos: {
-    label: "Software we've built for",
-    items: [
-      { name: 'Mastercard Africa Growth Fund', src: '/clients/africa-growth-fund.svg' },
-      { name: 'AFIG Funds', src: '/clients/afig-funds.png' },
-      { name: 'Tenasol', src: '/clients/tenasol.avif' },
-      { name: 'KeySquare Labs', src: '/clients/keysquare.png' },
-      { name: '251 Marketing', src: '/clients/251-logo.png' },
-      { name: 'Medrafa', src: '/clients/medrafa.png' },
-    ] satisfies PodLogo[],
-  },
+  logos: podLogos,
 
   shift: {
     title: 'You used to need an agency for every build. Not anymore.',
@@ -428,6 +469,22 @@ export const build = {
     eyebrow: 'Built by a Zare team',
     title: 'Womentor Africa, from first wireframe to production',
     lead: "An end-to-end mentorship platform for the Mastercard Africa Growth Fund, connecting women across Africa's investment industry with mentors. No off-the-shelf platform could match, manage and measure those relationships across markets, so a Zare team built one, with AI-driven matching at its core.",
+    platformFeatures: {
+      title: 'One platform for the whole programme',
+      // Open item: confirm ready-made plan templates are live before this
+      // goes to prospects.
+      items: [
+        { icon: 'sparkles', label: 'Rule-based and AI mentor matching' },
+        { icon: 'stack', label: 'Custom-built or template mentorship plans' },
+        { icon: 'message', label: 'Instant messaging' },
+        { icon: 'calendar', label: 'Integrated calendar and reminders' },
+        { icon: 'file', label: 'Shared resources' },
+        { icon: 'compass', label: 'Training' },
+        { icon: 'users', label: 'Community feed' },
+        { icon: 'chart', label: 'Programme analytics and exports' },
+      ],
+      more: 'and more',
+    },
     facts: [
       { icon: 'world', title: 'Live', body: 'In production across multiple African markets, running for the programme rather than held as a pilot.' },
       { icon: 'users', title: '12-person team', body: 'Based in Ethiopia, carrying the platform from ideation through launch as one accountable vendor.' },
@@ -476,11 +533,11 @@ export const build = {
     title: 'Agencies sell you projects.',
     titleAccent: 'We embed a tech team in your company.',
     lead: "An outsourcing company quotes every build, bills every change and moves on at launch. A Build Pod is something new: a full tech team embedded in your organization, working as your own in-house engineering department for one fixed monthly fee. It builds whatever is on your list, to your heart's content, and it stays. And it costs less.",
-    barLabel: 'The same team of three engineers, a project manager and QA, per month',
+    barLabel: 'What the same team of three engineers, a project manager and QA costs',
     bars: [
-      { label: 'Hired in the US', amount: '$74,500', note: 'salaries and benefits', share: 62 },
-      { label: 'Outsourcing agency', amount: '$37,400', note: 'estimated agency rates', share: 31 },
-      { label: 'Zare Build Pod, Scale', amount: '$15,000', note: 'fixed fee, Discovery included', share: 12.5, zare: true },
+      { label: 'Hired in the US', amount: '$74,500', per: 'a month', note: '$894,000 a year in salaries and benefits', share: 62 },
+      { label: 'Outsourcing agency', amount: '$37,400', per: 'a month', note: '$448,800 a year at estimated agency rates', share: 31 },
+      { label: 'Zare Build Pod, Scale', amount: '$15,000', per: 'a month', note: '$180,000 a year, fixed fee, Discovery included', share: 12.5, zare: true },
     ],
     barLine: '80% less than hiring in the US. 60% less than a typical outsourcing agency.',
     tiles: [
@@ -489,21 +546,21 @@ export const build = {
       { title: 'Clear communication', body: 'English communication is assessed before anyone joins a pod. A Zare project manager runs the team and demos working software every two weeks.' },
       { title: 'We stay along', body: 'Launch is not goodbye. The same team keeps fixing, improving and building the next thing on your list.' },
     ],
-    columns: ['Zare Build Pod', 'Outsourcing agency', 'Freelance developers', 'US in-house team'],
+    columns: ['Zare Build Pod', 'Outsourcing agency', 'US in-house team'],
     rows: [
-      ['The model', 'A tech team embedded in your organization, for a fixed monthly fee. Build whatever is on your list', 'x An outside vendor: a quote and a contract for every project', 'x Hourly or per task', 'Salaries, benefits and overhead'],
-      ['Five-person team, per month', '$15,000, fixed', 'About $37,400', 'Varies by freelancer', 'About $74,500'],
-      ['Who you get', 'Engineers, a project manager, a senior technical lead and QA', 'v A project team', 'Individuals you coordinate', 'One hire per role'],
-      ['AI/ML expertise', 'Every engineer is a full stack forward deployed engineer with AI/ML expertise', 'Varies; often a premium', 'Varies', 'Hire a specialist'],
-      ['Discovery', 'First 2 weeks, included in the fee', 'Varies; often billed separately', 'x Rarely offered', 'Yours to run'],
-      ['Changing priorities', 'Every two weeks, with no new contract', 'x A change order and a new bill', 'x Renegotiate the scope', 'v Any time'],
-      ['After launch', 'The same team stays, fixing and building what is next', 'x The team moves on to its next client', 'Varies', 'v Stays'],
-      ['Time zone', '7 to 8 hours ahead of US East; 1 to 2 hours from central Europe', 'India 9.5 to 10.5 hours ahead; Philippines 12 to 13', 'Varies', 'v Same'],
-      ['Ownership', 'All code, designs, docs and accounts are yours', 'Depends on the contract', 'Depends on the contract', 'v Yours'],
-      ['Management', 'A Zare project manager runs the team; no CTO needed', 'v Agency project manager', 'x You manage them', 'x You need an engineering lead'],
-      ['When there is nothing to build', 'Step down to a Sustain maintenance plan', 'Contract ends', 'Contract ends', 'x Salaries continue'],
+      ['The model', 'A tech team embedded in your organization, for a fixed monthly fee. Build whatever is on your list', 'x An outside vendor: a quote and a contract for every project', 'Salaries, benefits and overhead'],
+      ['Five-person team, per month', '$15,000 ($180,000 a year), fixed', 'About $37,400 ($448,800 a year)', 'About $74,500 ($894,000 a year)'],
+      ['Who you get', 'Engineers, a project manager, a senior technical lead and QA', 'v A project team', 'One hire per role'],
+      ['AI/ML expertise', 'Every engineer is a full stack forward deployed engineer with AI/ML expertise', 'Varies; often a premium', 'Hire a specialist'],
+      ['Discovery', 'First 2 weeks, included in the fee', 'Varies; often billed separately', 'Yours to run'],
+      ['Changing priorities', 'Every two weeks, with no new contract', 'x A change order and a new bill', 'v Any time'],
+      ['After launch', 'The same team stays, fixing and building what is next', 'x The team moves on to its next client', 'v Stays'],
+      ['Time zone', '7 to 8 hours ahead of US East; 1 to 2 hours from central Europe', 'India 9.5 to 10.5 hours ahead; Philippines 12 to 13', 'v Same'],
+      ['Ownership', 'All code, designs, docs and accounts are yours', 'Depends on the contract', 'v Yours'],
+      ['Management', 'A Zare project manager runs the team; no CTO needed', 'v Agency project manager', 'x You need an engineering lead'],
+      ['When there is nothing to build', 'Step down to a Sustain maintenance plan', 'Contract ends', 'x Salaries continue'],
     ],
-    footnote: 'US in-house cost is the BLS median salary for each role plus benefits. The outsourcing figure is an estimate: the midpoint of published 2026 agency rates across India, the Philippines, Ukraine and Europe, at 160 hours a month. Both use the same basis as our Scale Challenge. Time differences are against US Eastern time. Other columns describe typical providers; individual companies vary. Build Pods commit to working software every two weeks, not to fixed dates or business results.',
+    footnote: 'How we got the numbers. US in-house: the US Bureau of Labor Statistics median salary for each role (May 2025: software developers $135,980, software QA analysts and testers $104,300; project management specialists $100,750, May 2024), plus benefits at the BLS employer cost ratio for private industry (wages are about 70% of total pay, June 2026). That is about $179,000 a year per person. These are national medians, before recruiting fees, equipment and office costs; senior engineers in major US tech cities cost more. Outsourcing agency: our estimate, the midpoint of published 2026 agency rates across India, the Philippines, Ukraine and Europe, at 160 hours a month. Time differences are against US Eastern time. Other columns describe typical providers; individual companies vary. Build Pods commit to working software every two weeks, not to fixed dates or business results.',
   } satisfies PodBattle,
 
   included: {
@@ -552,6 +609,19 @@ export const build = {
     ],
     note: 'Need a guaranteed scope, price and date? Ask us about our fixed-price Implementation Services.',
   },
+
+  /** Same treatment as growth.faq. Final wording needs sign-off. */
+  faq: [
+    { q: 'What is a Build Pod?', a: 'A Build Pod is a fully managed tech team embedded in your company for one fixed monthly fee. It builds whatever is on your list, with a Zare project manager running the team, so you do not need a CTO.' },
+    { q: 'How much does a Build Pod cost?', a: 'Starter is $4,000 a month, Core $8,000 and Scale $15,000. Discovery is included.' },
+    { q: 'How is this different from hiring a software agency?', a: 'An agency quotes and contracts each project and moves on after launch. A Build Pod is your own team: priorities can change every two weeks without a new contract, and the same team stays after launch.' },
+    { q: 'What is Discovery?', a: 'Discovery is the first 2 weeks of your first month, included in the fee. A Zare project manager and a senior engineer map how your business runs and give you a process map, a prioritized roadmap and effort estimates.' },
+    { q: 'Who owns the code?', a: 'You do: all code, designs, documentation and accounts. We deploy into hosting accounts you own.' },
+    { q: 'What happens when there is nothing new to build?', a: 'You move down to a Sustain maintenance plan, from $950 a month, and stop paying for a full team.' },
+    { q: 'Does the team have AI experience?', a: 'Every full stack engineer is a forward deployed engineer with AI/ML expertise.' },
+    { q: 'What are the terms?', a: 'A 3-month minimum, then our standard 12-month term. Pods are billed monthly from the start. Discovery takes the first 2 weeks of your first month and is included in that fee.' },
+    { q: 'What have you built?', a: 'For example, Womentor Africa for the Mastercard Africa Growth Fund: a mentorship platform with rule-based and AI matching, live across multiple African markets, with 100+ active users within the first 2 months of the pilot.' },
+  ] satisfies Faq[],
 
   cta: {
     title: 'Get your own tech team',

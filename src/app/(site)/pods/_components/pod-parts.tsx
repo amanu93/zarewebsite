@@ -28,6 +28,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 
+import { Container } from '@/components/layout/container';
 import { Section } from '@/components/layout/section';
 import { Heading } from '@/components/typography/heading';
 import { Eyebrow } from '@/components/typography/eyebrow';
@@ -42,6 +43,7 @@ import {
 import { consultationLink } from '@/constants';
 import {
   podPages,
+  type Faq,
   type IconItem,
   type PodBattle,
   type PodLogo,
@@ -60,6 +62,7 @@ import { cn } from '@/lib/utils';
 const ICONS = {
   activity: IconActivity,
   browser: IconBrowser,
+  calendar: IconCalendarEvent,
   chart: IconChartBar,
   compass: IconCompass,
   desktop: IconDeviceDesktop,
@@ -362,32 +365,44 @@ export function QuoteGrid({ quotes, wideFirst }: { quotes: PodQuote[]; wideFirst
   );
 }
 
-/** Client marks directly under the masthead, each on its white plate. */
+/**
+ * The client band directly under the masthead: the full client grid from the
+ * Company Profile, on a light band so the white plates sit in the page rather
+ * than on it. Every mark keeps its own colours on its plate.
+ */
 export function LogoStrip({ label, logos }: { label: string; logos: PodLogo[] }) {
   return (
-    <Section tone="deep" label={label} compact className="!py-8 md:!py-9">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-10">
-        <MonoLabel muted className="shrink-0 lg:w-[200px]">
+    <section
+      aria-label="Our clients"
+      data-tone="mist"
+      className="border-b border-[var(--rule-color)] bg-surface-mist py-10 text-on-light md:py-12"
+    >
+      <Container>
+        <MonoLabel muted as="p" className="text-center">
           {label}
         </MonoLabel>
-        <ul className="grid flex-1 grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-          {logos.map((logo) => (
+        <ul className="mt-7 grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4 lg:grid-cols-8">
+          {logos.map((logo, i) => (
             <li
               key={logo.name}
-              className={cn(logoPlate, 'flex h-[72px] items-center justify-center px-4')}
+              className={cn(
+                logoPlate,
+                'flex h-[60px] items-center justify-center border border-[var(--rule-color)] p-2.5 md:h-20 md:p-3.5',
+              )}
             >
               <Image
                 src={logo.src}
                 alt={logo.name}
                 width={160}
-                height={48}
-                className="max-h-11 w-auto max-w-full object-contain"
+                height={60}
+                loading={i < 8 ? undefined : 'lazy'}
+                className="max-h-full w-auto max-w-full object-contain"
               />
             </li>
           ))}
         </ul>
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }
 
@@ -457,7 +472,10 @@ export function BattleChart({ battle }: { battle: PodBattle }) {
                     bar.zare ? 'text-accent-bright' : 'text-on-dark-strong',
                   )}
                 >
-                  {bar.amount}
+                  {bar.amount}{' '}
+                  <span className="font-sans text-body-sm font-normal text-on-dark-muted">
+                    {bar.per}
+                  </span>
                 </span>
                 <span className="text-caption text-on-dark-muted">{bar.note}</span>
               </span>
@@ -486,15 +504,15 @@ export function BattleChart({ battle }: { battle: PodBattle }) {
         tabIndex={0}
         className={cn(panelSurface, 'mt-14 overflow-x-auto')}
       >
-        <table className="w-full min-w-[1040px] border-collapse text-left">
+        <table className="w-full min-w-[840px] border-collapse text-left">
           <thead>
             <tr>
-              <th scope="col" className="w-[17%] border-b border-[var(--rule-color)] px-5 py-5">
+              <th scope="col" className="w-[20%] border-b border-[var(--rule-color)] px-5 py-5">
                 <MonoLabel muted>What you get</MonoLabel>
               </th>
               <th
                 scope="col"
-                className="w-[25%] border-x border-b-2 border-accent bg-accent/10 px-5 py-5 font-display text-body font-semibold text-on-dark-strong"
+                className="w-[32%] border-x border-b-2 border-accent bg-accent/10 px-5 py-5 font-display text-body font-semibold text-on-dark-strong"
               >
                 {zare}
               </th>
@@ -539,6 +557,67 @@ export function BattleChart({ battle }: { battle: PodBattle }) {
       </div>
       <p className="mt-6 max-w-[72em] text-caption text-on-dark-muted">{battle.footnote}</p>
     </Section>
+  );
+}
+
+/**
+ * The page's questions, answered in plain view. Answer engines quote what is
+ * in the HTML, so nothing here is collapsed; the same list feeds the page's
+ * FAQPage JSON-LD and the Pods group on /faq.
+ */
+export function PodFaq({ items, title }: { items: Faq[]; title: string }) {
+  return (
+    <Section tone="paper" label={title}>
+      <PodSectionHead eyebrow="FAQ" title={title} />
+      <dl className="mt-12 grid max-w-[64em] gap-x-12 border-t border-[var(--rule-color)] md:grid-cols-2">
+        {items.map((f) => (
+          <div key={f.q} className="border-b border-[var(--rule-color)] py-6">
+            <dt className="font-display text-heading font-semibold text-[var(--heading-color)]">
+              {f.q}
+            </dt>
+            <dd className="mt-2 text-body-sm text-[var(--muted-color)]">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </Section>
+  );
+}
+
+/** Feature tags for a showcased build, closing with a muted "and more". */
+export function FeaturePills({
+  title,
+  items,
+  more,
+}: {
+  title: string;
+  items: { icon: string; label: string }[];
+  more: string;
+}) {
+  return (
+    <div className="mt-14">
+      <Heading level={3} size="heading">
+        {title}
+      </Heading>
+      <ul className="mt-5 flex flex-wrap gap-2.5">
+        {items.map((item) => {
+          const Icon = ICONS[item.icon as keyof typeof ICONS];
+          return (
+            <li
+              key={item.label}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--rule-color)] bg-surface-paper px-4 py-2 text-[15px] font-semibold text-on-light-strong"
+            >
+              {Icon ? (
+                <Icon size={18} stroke={1.8} aria-hidden="true" className="shrink-0 text-[var(--accent-text)]" />
+              ) : null}
+              {item.label}
+            </li>
+          );
+        })}
+        <li className="inline-flex items-center rounded-full border border-dashed border-[var(--rule-color)] px-4 py-2 text-[15px] font-semibold text-[var(--muted-color)]">
+          {more}
+        </li>
+      </ul>
+    </div>
   );
 }
 
