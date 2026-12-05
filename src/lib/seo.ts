@@ -94,6 +94,8 @@ export const siteNavigationJsonLd = {
   '@type': 'ItemList',
   name: `${siteName} navigation`,
   itemListElement: [
+    { name: 'Growth Pods', url: `${siteUrl}/pods/growth` },
+    { name: 'Build Pods', url: `${siteUrl}/pods/build` },
     { name: 'Our Work', url: `${siteUrl}/work` },
     { name: 'Careers', url: `${siteUrl}/careers` },
     { name: 'Contact', url: `${siteUrl}/contact` },

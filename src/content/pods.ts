@@ -125,7 +125,8 @@ export const podLogos = {
 
 export const growth = {
   metaDescription:
-    'Your own sales and marketing team, without the hiring. A dedicated team that works under your direction, with our people, infrastructure and technical support. One monthly invoice.',
+    // Kept to about 155 characters so search results show it whole.
+    'Your own sales and marketing team, without the hiring: a dedicated team under your direction, with our people, workspace and IT. One monthly invoice.',
   eyebrow: 'Embedded Teams · Growth Pods',
   title: 'Your own sales and marketing team.',
   titleAccent: 'Without the hiring.',
@@ -388,7 +389,8 @@ export const growth = {
 
 export const build = {
   metaDescription:
-    'You used to need a software agency for every build. A Build Pod is something new: a fully managed tech team embedded in your company, building whatever you want, for one fixed monthly fee.',
+    // Kept to about 155 characters so search results show it whole.
+    'A Build Pod is a fully managed tech team embedded in your company. It builds whatever is on your list, for one fixed monthly fee, and stays after launch.',
   eyebrow: 'Technology & AI · Build Pods',
   title: 'A tech team embedded in your company.',
   titleAccent: 'Build whatever you want.',
