@@ -23,6 +23,8 @@ const WHATSAPP = '+1 703 395 5235';
 
 const SITE_LINKS: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/work', label: 'Our Work' },
+  { href: '/pods/growth', label: 'Growth Pods' },
+  { href: '/pods/build', label: 'Build Pods' },
   { href: '/about', label: 'About' },
   // An invitation, not a title: a footer row that names the thing reads as
   // one more page, and nobody clicks a page. Gated with the rest of the

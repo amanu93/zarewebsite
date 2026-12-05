@@ -57,6 +57,10 @@ const nextConfig: NextConfig = {
       // the M7.2 cutover, so this preserves the inbound links and passes the
       // ranking signal on. 308 rather than 302: the move is permanent.
       { source: '/our-work', destination: '/work', permanent: true },
+      // The pods were first shown on a standalone test site under these
+      // paths; links already sent to prospects keep working.
+      { source: '/growth-pods', destination: '/pods/growth', permanent: true },
+      { source: '/build-pods', destination: '/pods/build', permanent: true },
       {
         source: '/our-work/:path*',
         destination: '/work/:path*',
